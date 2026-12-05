@@ -3,109 +3,163 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>body{margin:0;font-size:14px}</style>
+<style>body{margin:0}</style>
 <title>حسابات الصيدلية</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
-/* Layout: a sticky title bar, a tab strip, a period picker (year + month) shared by the three report tabs, then one section per tab. Reports are KPI tiles on top, a monthly table underneath. */
+/* Layout: quiet page, one soft surface per block. Each tab opens with plain figure tiles, then illustrations (charts, bars, meters), then the table as the exact record. Series colors follow the entity everywhere: revenue blue, supplier payments amber, operating violet, general rose. */
 :root{
-  --bg:#f3f6f5; --surface:#ffffff; --ink:#18262b; --muted:#5d7077; --line:#d9e2e1;
-  --accent:#0d7a6a; --accent-ink:#ffffff; --accent-soft:#e1f1ee;
-  --rev:#0d7a6a; --exp:#d08a1e;
-  --good:#1b7f4b; --bad:#b83a2e; --warn:#9a6a0a;
+  --bg:#f3f5f7; --surface:#ffffff; --ink:#1f2a33; --muted:#66727d; --line:#e4e9ed; --base:#c5cfd6;
+  --accent:#35708a; --accent-ink:#ffffff; --accent-soft:#e8f1f5; --track:#dce9f0; --rest:#dde4e9;
+  --s1:#2784b0; --s2:#cf8631; --s3:#7b66cc; --s4:#d25a7c;
+  --on1:#ffffff; --on2:#0b0b0b; --on3:#ffffff; --on4:#0b0b0b; --onrest:#1f2a33;
+  --good:#1c7a50; --warn:#fbb315; --crit:#dc3c3d; --bad:#b4443b; --warn-ink:#8a5d00;
+  --shadow:0 1px 2px rgba(31,42,51,.04),0 6px 18px rgba(31,42,51,.05);
   --font:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0f1719; --surface:#182226; --ink:#e6eeee; --muted:#8fa5aa; --line:#2a393e;
-    --accent:#3cbfa8; --accent-ink:#06201b; --accent-soft:#1d3a36;
-    --rev:#3cbfa8; --exp:#e0a644;
-    --good:#52c17f; --bad:#ec7b6e; --warn:#e0b050;
+    --bg:#11181c; --surface:#182126; --ink:#e6edf1; --muted:#93a3ad; --line:#26323a; --base:#3a4953;
+    --accent:#7bb6cf; --accent-ink:#0d1a20; --accent-soft:#1c2f38; --track:#223743; --rest:#2a3841;
+    --s1:#3b93bf; --s2:#cf8a38; --s3:#8d79dc; --s4:#d9688a;
+    --on1:#0b0b0b; --on2:#0b0b0b; --on3:#0b0b0b; --on4:#0b0b0b; --onrest:#e6edf1;
+    --good:#5cc08a; --bad:#e58a80; --warn-ink:#e0b050; --shadow:none;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0f1719; --surface:#182226; --ink:#e6eeee; --muted:#8fa5aa; --line:#2a393e;
-  --accent:#3cbfa8; --accent-ink:#06201b; --accent-soft:#1d3a36;
-  --rev:#3cbfa8; --exp:#e0a644;
-  --good:#52c17f; --bad:#ec7b6e; --warn:#e0b050;
+  --bg:#11181c; --surface:#182126; --ink:#e6edf1; --muted:#93a3ad; --line:#26323a; --base:#3a4953;
+  --accent:#7bb6cf; --accent-ink:#0d1a20; --accent-soft:#1c2f38; --track:#223743; --rest:#2a3841;
+  --s1:#3b93bf; --s2:#cf8a38; --s3:#8d79dc; --s4:#d9688a;
+  --on1:#0b0b0b; --on2:#0b0b0b; --on3:#0b0b0b; --on4:#0b0b0b; --onrest:#e6edf1;
+  --good:#5cc08a; --bad:#e58a80; --warn-ink:#e0b050; --shadow:none;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{direction:rtl}
-body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--accent);z-index:30}
-.wrap{max-width:1040px;margin-inline:auto}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--accent);color:var(--accent-ink);
-  margin-left:calc(-1*max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1*max(16px,env(safe-area-inset-right,0px)));
-  padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
-header h1{margin:0;font-size:19px;font-weight:700;max-width:1040px;margin-inline:auto}
-nav{display:flex;flex-wrap:wrap;gap:6px;padding-top:12px}
-nav button{flex:1 1 120px;padding:10px 8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;font:inherit;font-weight:500;cursor:pointer}
-nav button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.period{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:14px 0 4px}
-.period label{min-width:0}
-.period .field{flex:0 1 170px}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 56px}
+.wrap{max-width:980px;margin-inline:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.top{display:flex;align-items:center;gap:12px;padding:4px 2px 14px}
+.top svg{flex:0 0 auto}
+.top h1{margin:0;font-size:20px;font-weight:600;letter-spacing:0}
+.top p{margin:0;color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;padding:8px 14px;border:0;background:transparent;border-radius:9px;color:var(--muted);cursor:pointer;white-space:nowrap;font-weight:500}
+.tabs button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.period{display:flex;flex-wrap:wrap;gap:10px;padding:16px 0 2px}
+.period .field{flex:0 1 170px;min-width:0}
+
 label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
-input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
-.btn{padding:10px 16px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;cursor:pointer}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:16px}
+.btn{padding:10px 18px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:500;cursor:pointer;width:auto}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn.danger{background:var(--bad);color:#fff}
-.btn.sm{padding:5px 10px;font-size:13px;font-weight:500}
-h2{font-size:17px;margin:22px 0 10px;font-weight:700}
-h2 small{font-weight:400;color:var(--muted);font-size:13px;margin-inline-start:8px}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
-.kpi .l{font-size:13px;color:var(--muted)}
-.kpi .v{font-size:22px;font-weight:700;margin:2px 0 8px;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
-.kpi .v small{font-size:12px;font-weight:400;color:var(--muted);margin-inline-start:4px}
-.kpi dl{margin:0;display:grid;gap:3px}
-.kpi dl div{display:flex;justify-content:space-between;gap:8px;font-size:13px}
-.kpi dt{color:var(--muted)} .kpi dd{margin:0;font-variant-numeric:tabular-nums;direction:ltr}
-.kpi.main{border-color:var(--accent)}
-.pos{color:var(--good)} .neg{color:var(--bad)}
-.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.btn.sm{padding:4px 11px;font-size:13px;border-radius:8px}
+
+h2{font-size:16px;margin:28px 0 12px;font-weight:600}
+h2 small,h3 small{font-weight:400;color:var(--muted);font-size:13px;margin-inline-start:8px}
+h3{font-size:15px;margin:0 0 4px;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px;box-shadow:var(--shadow);min-width:0}
+.cap{color:var(--muted);font-size:13px;margin:0 0 10px}
+.note{color:var(--muted);font-size:13px;margin:10px 0 0}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;min-width:0;box-shadow:var(--shadow)}
+.tile .l{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.tile .v{font-size:20px;font-weight:600;margin:3px 0 6px;direction:ltr;text-align:right;overflow-wrap:anywhere;line-height:1.3}
+.tile .v small{font-size:12px;font-weight:400;color:var(--muted);margin-inline-start:4px}
+.tile dl{margin:0;display:grid;gap:2px}
+.tile dl div{display:flex;justify-content:space-between;gap:2px 8px;flex-wrap:wrap;font-size:12.5px}
+.tile dt{color:var(--muted);white-space:nowrap} .tile dd{margin:0;direction:ltr}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:8px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend b{color:var(--ink);font-weight:500;direction:ltr}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px}
+.lk{display:inline-block;width:18px;height:0;border-top:2px solid var(--muted);border-radius:2px}
+.lk.rev{border-top-color:var(--s1)}
+.bg-s1{background:var(--s1)} .bg-s2{background:var(--s2)} .bg-s3{background:var(--s3)} .bg-s4{background:var(--s4)} .bg-rest{background:var(--rest)} .bg-accent{background:var(--accent)}
+
+svg.chart{width:100%;max-width:700px;height:auto;display:block;margin-inline:auto;direction:ltr}
+svg.chart .grid{stroke:var(--line);stroke-width:1}
+svg.chart .axis{stroke:var(--base);stroke-width:1}
+svg.chart text{fill:var(--muted);font-size:11px;font-family:var(--font)}
+svg.chart .f1{fill:var(--s1)} svg.chart .f2{fill:var(--s2)} svg.chart .f3{fill:var(--s3)} svg.chart .f4{fill:var(--s4)}
+svg.chart .ln{fill:none;stroke:var(--s1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+svg.chart .avg{stroke:var(--muted);stroke-width:1.5}
+svg.chart .mk{fill:var(--s1);stroke:var(--surface);stroke-width:2}
+svg.chart .hit{fill:transparent}
+svg.chart .hit:hover{fill:var(--accent-soft);opacity:.55}
+svg.chart text.dl{fill:var(--ink);font-size:11.5px}
+
+.seg{display:flex;gap:2px;height:28px}
+.seg-b{display:flex;align-items:center;padding-inline:8px;border-radius:4px;font-size:12px;font-weight:500;min-width:0;overflow:hidden;white-space:nowrap}
+.c-s1{background:var(--s1);color:var(--on1)} .c-s2{background:var(--s2);color:var(--on2)} .c-s3{background:var(--s3);color:var(--on3)}
+.c-s4{background:var(--s4);color:var(--on4)} .c-rest{background:var(--rest);color:var(--onrest)}
+.seg-title{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin:14px 0 6px}
+.seg-title span:last-child{color:var(--muted)}
+
+.rb{display:grid;grid-template-columns:minmax(72px,30%) 1fr;gap:10px;align-items:center;padding:5px 0}
+.rb-n{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rb-t{display:flex;align-items:center;gap:8px;min-width:0}
+.rb-t i{display:block;height:12px;border-start-end-radius:4px;border-end-end-radius:4px;flex:0 0 auto;min-width:2px}
+.rb-t b{font-weight:500;font-size:13px;direction:ltr;color:var(--ink);white-space:nowrap}
+
+.meter{margin-top:12px}
+.meter-h{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:6px;flex-wrap:wrap}
+.meter-h span:last-child{font-weight:500}
+.meter-bar{height:10px;border-radius:999px;background:var(--track);overflow:hidden}
+.meter-bar i{display:block;height:100%;border-radius:999px}
+.st-ok{color:var(--good)} .st-warn{color:var(--warn-ink)} .st-crit{color:var(--bad)}
+
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-top:12px}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th{font-weight:500;color:var(--muted);font-size:12.5px;background:var(--bg)}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:500;color:var(--muted);font-size:12.5px}
 tr:last-child td{border-bottom:0}
 td.n,th.n{text-align:left;direction:ltr;font-variant-numeric:tabular-nums}
 tr.sel td{background:var(--accent-soft)}
-tr.tot td{font-weight:700;background:var(--bg)}
+tr.tot td{font-weight:600;background:var(--bg)}
 tbody tr.click{cursor:pointer}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:6px}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
-svg.chart{width:100%;max-width:680px;height:auto;display:block;margin-inline:auto}
-svg.chart .grid{stroke:var(--line);stroke-width:1}
-svg.chart text{fill:var(--muted);font-size:11.5px;font-family:var(--font)}
-svg.chart .b-rev{fill:var(--rev)} svg.chart .b-exp{fill:var(--exp)}
-.note{color:var(--muted);font-size:13px;margin:8px 0 0}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
 .row>*{flex:1 1 150px;min-width:0}
 .row>.btn{flex:0 0 auto}
-.tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:var(--bg)}
-.tag.in{color:var(--good)} .tag.out{color:var(--bad)} .tag.debt{color:var(--warn)}
+.tag{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;background:var(--bg);border:1px solid var(--line)}
+.tag.in{color:var(--good)} .tag.out{color:var(--bad)} .tag.debt{color:var(--warn-ink)}
 .msg{font-size:14px;margin-top:8px;min-height:20px}
 .msg.err{color:var(--bad)} .msg.ok{color:var(--good)}
 .empty{padding:22px;text-align:center;color:var(--muted)}
-.banner{background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
-.modal .box{background:var(--surface);color:var(--ink);border-radius:12px;padding:20px;max-width:380px;width:100%}
-.modal .acts{display:flex;gap:8px;margin-top:16px;justify-content:flex-start}
+.banner{display:flex;gap:16px;align-items:center;background:var(--surface);border:1px dashed var(--base);border-radius:14px;padding:14px 16px;margin-top:14px;font-size:14px;color:var(--muted)}
+.banner svg{flex:0 0 auto}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;direction:ltr}
 .sub{color:var(--muted);font-size:13px}
+
+.modal{position:fixed;inset:0;background:rgba(10,18,22,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal .box{background:var(--surface);color:var(--ink);border-radius:14px;padding:20px;max-width:380px;width:100%;border:1px solid var(--line)}
+.modal .acts{display:flex;gap:8px;margin-top:16px}
+.tip{position:fixed;z-index:60;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:12.5px;line-height:1.5;white-space:pre-line;max-width:240px;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.14)}
+@media (prefers-reduced-motion:no-preference){.tile,.card{transition:border-color .15s}}
 </style>
 
 </head>
 <body>
-<header><h1>حسابات الصيدلية</h1></header>
 <div class="wrap">
-<nav role="tablist" aria-label="الأقسام">
+<div class="top">
+  <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="1" width="36" height="36" rx="11" fill="var(--accent-soft)"/><g transform="rotate(-40 19 19)"><rect x="8" y="14" width="22" height="10" rx="5" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M19 14v10" stroke="var(--accent)" stroke-width="2"/><rect x="9.6" y="15.6" width="9.4" height="6.8" rx="3.4" fill="var(--accent)" opacity=".28"/></g></svg>
+  <div><h1>حسابات الصيدلية</h1><p>الإيراد والمصاريف والديون في مكان واحد</p></div>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="الأقسام">
   <button role="tab" id="t-stats" data-tab="stats">الإحصائيات</button>
   <button role="tab" id="t-profit" data-tab="profit">الأرباح</button>
   <button role="tab" id="t-debts" data-tab="debts">ديون المجهزين</button>
@@ -119,21 +173,26 @@ svg.chart .b-rev{fill:var(--rev)} svg.chart .b-exp{fill:var(--exp)}
   <div class="field"><label for="p-month">الشهر</label><select id="p-month"></select></div>
 </div>
 
-<div id="empty-banner" class="banner" hidden>ما في بيانات مسجلة لحد الآن. سجّل أول حركة من "إدخال يومي"، أو استورد ملف البيانات من "النسخ الاحتياطي".</div>
+<div id="empty-banner" class="banner" hidden>
+  <svg width="86" height="56" viewBox="0 0 86 56" aria-hidden="true"><path d="M4 52h78" stroke="var(--base)" stroke-width="2" stroke-linecap="round"/><rect x="10" y="30" width="12" height="22" rx="4" fill="var(--rest)"/><rect x="30" y="18" width="12" height="34" rx="4" fill="var(--track)"/><rect x="50" y="26" width="12" height="26" rx="4" fill="var(--rest)"/><path d="M12 22l20-9 20 6 20-12" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="72" cy="7" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/></svg>
+  <div>ما في بيانات مسجلة لحد الآن. سجّل أول حركة من "إدخال يومي"، أو استورد ملف البيانات من "النسخ الاحتياطي".</div>
+</div>
 
 <!-- الإحصائيات -->
 <section id="tab-stats" hidden>
   <h2 id="s-month-title">الشهر</h2>
-  <div class="kpis" id="s-month"></div>
+  <div class="tiles" id="s-month"></div>
+  <div class="card"><h3>كيف تتوزع أموال الشهر</h3><p class="cap">حصة كل بند من الإيراد اليومي.</p><div id="s-seg-month"></div></div>
+  <div class="card"><h3>الإيراد اليومي خلال الشهر</h3><p class="cap">كل عمود يوم. المحور بملايين الدنانير.</p><div id="s-daily"></div><div class="legend" id="s-daily-key"></div></div>
+
   <h2 id="s-year-title">السنة</h2>
-  <div class="kpis" id="s-year"></div>
-  <h2>الأشهر خلال السنة</h2>
-  <div class="panel">
-    <div class="legend"><span><i style="background:var(--rev)"></i>الإيراد اليومي</span><span><i style="background:var(--exp)"></i>إجمالي الصرف (موردين + تشغيلية + عامة)</span></div>
-    <div id="s-chart"></div>
-    <p class="note">المحور بملايين الدنانير. الرقم أسفل كل عمود هو رقم الشهر.</p>
-  </div>
-  <div class="tbl" style="margin-top:12px"><table>
+  <div class="tiles" id="s-year"></div>
+  <div class="card"><h3>كيف تتوزع أموال السنة</h3><p class="cap">حصة كل بند من الإيراد اليومي للسنة.</p><div id="s-seg-year"></div></div>
+  <div class="card"><h3>الإيراد والصرف شهرياً</h3><p class="cap">الأعمدة هي الصرف مقسوماً على بنوده، والخط هو الإيراد اليومي. المحور بملايين الدنانير.</p>
+    <div class="legend"><span><i class="lk rev"></i>الإيراد اليومي</span><span><i class="sw bg-s2"></i>تسديد الموردين</span><span><i class="sw bg-s3"></i>المصاريف التشغيلية</span><span><i class="sw bg-s4"></i>النفقات العامة</span></div>
+    <div id="s-combo" style="margin-top:8px"></div></div>
+  <h2>جدول الأشهر</h2>
+  <div class="tbl"><table>
     <thead><tr><th>الشهر</th><th class="n">الإيراد اليومي</th><th class="n">تسديد الموردين</th><th class="n">المصاريف التشغيلية</th><th class="n">النفقات العامة</th><th class="n">إجمالي الصرف</th></tr></thead>
     <tbody id="s-rows"></tbody>
   </table></div>
@@ -142,14 +201,19 @@ svg.chart .b-rev{fill:var(--rev)} svg.chart .b-exp{fill:var(--exp)}
 
 <!-- الأرباح -->
 <section id="tab-profit" hidden>
-  <div class="panel" style="margin-top:8px">
-    <div class="row"><div><label for="p-rate">نسبة الربح من الإيراد اليومي (%)</label><input type="number" id="p-rate" min="0" max="100" step="0.5" inputmode="decimal"></div></div>
-    <p class="note">الأرباح = الإيراد اليومي × النسبة. الفرق = الأرباح − المصاريف التشغيلية. الصافي النهائي = الأرباح + الواردات الأخرى − المصاريف التشغيلية − النفقات العامة (تسديد الموردين لا يدخل، لأن نسبة الربح تحسب على المبيعات).</p>
+  <div class="card" style="margin-top:14px">
+    <div class="row"><div style="max-width:260px"><label for="p-rate">نسبة الربح من الإيراد اليومي (%)</label><input type="number" id="p-rate" min="0" max="100" step="0.5" inputmode="decimal"></div></div>
+    <p class="note">الأرباح = الإيراد اليومي × النسبة. الفرق = الأرباح − المصاريف التشغيلية. الصافي النهائي = الأرباح + الواردات الأخرى − المصاريف التشغيلية − النفقات العامة. تسديد الموردين ما يدخل، لأن نسبة الربح تحسب على المبيعات.</p>
   </div>
   <h2 id="f-month-title">الشهر</h2>
-  <div class="kpis" id="f-month"></div>
+  <div class="tiles" id="f-month"></div>
   <h2 id="f-year-title">السنة</h2>
-  <div class="kpis" id="f-year"></div>
+  <div class="tiles" id="f-year"></div>
+  <div class="card"><h3>هل تغطي الأرباح المصاريف التشغيلية؟</h3><p class="cap">كم تأكل المصاريف التشغيلية من الأرباح.</p><div id="f-meters"></div></div>
+  <div class="card"><h3>الأرباح مقابل المصاريف التشغيلية</h3><p class="cap">لكل شهر من السنة. المحور بملايين الدنانير.</p>
+    <div class="legend"><span><i class="sw bg-s1"></i><span id="f-leg-profit">الأرباح</span></span><span><i class="sw bg-s3"></i>المصاريف التشغيلية</span></div>
+    <div id="f-chart-pair" style="margin-top:8px"></div></div>
+  <div class="card"><h3>الصافي النهائي لكل شهر</h3><p class="cap">العمود تحت الخط يعني شهراً خسارته أعلى من ربحه.</p><div id="f-chart-net"></div></div>
   <h2>تفصيل الأشهر</h2>
   <div class="tbl"><table>
     <thead><tr><th>الشهر</th><th class="n">الإيراد اليومي</th><th class="n" id="f-h-profit">الأرباح</th><th class="n">واردات أخرى</th><th class="n">الأرباح + أخرى</th><th class="n">م. تشغيلية</th><th class="n">الفرق (أرباح − تشغيلية)</th><th class="n">نفقات عامة</th><th class="n">الصافي النهائي</th></tr></thead>
@@ -159,15 +223,17 @@ svg.chart .b-rev{fill:var(--rev)} svg.chart .b-exp{fill:var(--exp)}
 
 <!-- الديون -->
 <section id="tab-debts" hidden>
-  <div class="kpis" style="margin-top:8px" id="d-kpis"></div>
-  <h2>ديون كل مجهز <small>اضغط "كشف" لعرض الحركات وتحديث الرصيد</small></h2>
+  <div class="tiles" style="margin-top:14px" id="d-kpis"></div>
+  <div class="card"><h3>دين كل مجهز</h3><p class="cap">مرتبة من الأكبر إلى الأصغر. الرقم بجانب كل شريط هو الدين الحالي.</p><div id="d-bars"></div></div>
+  <div class="card"><h3>تسديد الموردين خلال السنة</h3><p class="cap">المجموع الشهري لكل المجهزين. المحور بملايين الدنانير.</p><div id="d-pay-chart"></div></div>
+  <h2>جدول الديون <small>اضغط "كشف" لعرض الحركات وتحديث الرصيد</small></h2>
   <div class="tbl"><table>
     <thead><tr><th>المجهز</th><th class="n">الدين الحالي</th><th class="n">من الإجمالي</th><th class="n">مشتريات آجلة (السنة)</th><th class="n">تسديد (الشهر)</th><th class="n">تسديد (السنة)</th><th>آخر تسديد</th><th>رصيد بتاريخ</th><th></th></tr></thead>
     <tbody id="d-rows"></tbody>
   </table></div>
-  <div id="d-panel" class="panel" hidden></div>
+  <div id="d-panel" class="card" hidden></div>
   <h2>إضافة مجهز</h2>
-  <div class="panel" style="margin-top:0">
+  <div class="card" style="margin-top:0">
     <div class="row">
       <div><label for="d-new-name">اسم المجهز</label><input type="text" id="d-new-name" maxlength="60"></div>
       <div><label for="d-new-amount">الدين الحالي (دينار)</label><input type="number" id="d-new-amount" min="0" value="0" inputmode="numeric"></div>
@@ -179,9 +245,12 @@ svg.chart .b-rev{fill:var(--rev)} svg.chart .b-exp{fill:var(--exp)}
 
 <!-- المصاريف الشهرية -->
 <section id="tab-exp" hidden>
-  <div class="kpis" id="g-kpis" style="margin-top:8px"></div>
+  <div class="tiles" id="g-kpis" style="margin-top:14px"></div>
+  <div class="card"><h3>أكبر بنود الصرف بالشهر</h3><p class="cap">بنود المصاريف التشغيلية والنفقات العامة مرتبة بالمبلغ.</p>
+    <div class="legend" style="margin:0 0 6px"><span><i class="sw bg-s3"></i>تشغيلية</span><span><i class="sw bg-s4"></i>عامة</span></div>
+    <div id="g-bars"></div></div>
   <h2>إضافة مصروف <small id="g-month-label"></small></h2>
-  <div class="panel" style="margin-top:0">
+  <div class="card" style="margin-top:0">
     <div class="grid2">
       <div><label for="g-type">النوع</label><select id="g-type">
         <option value="operating_expense">مصروف تشغيلي (ايجار، حراسة، رواتب، مولدة)</option>
@@ -190,17 +259,17 @@ svg.chart .b-rev{fill:var(--rev)} svg.chart .b-exp{fill:var(--exp)}
       <div><label for="g-party">الجهة / البيان</label><input type="text" id="g-party" list="g-party-list" maxlength="80" autocomplete="off"><datalist id="g-party-list"></datalist></div>
       <div><label for="g-amount">المبلغ (دينار)</label><input type="number" id="g-amount" min="0" step="1" inputmode="numeric"></div>
     </div>
-    <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="g-save">إضافة المصروف</button><span class="msg" id="g-msg"></span></div>
+    <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="g-save">إضافة المصروف</button><span class="msg" id="g-msg" style="margin:0"></span></div>
   </div>
   <h2>قالب المصاريف التشغيلية الشهرية <small>البنود اللي تتكرر كل شهر، تنضاف كلها بضغطة وحدة</small></h2>
-  <div class="panel" style="margin-top:0">
-    <div class="tbl"><table><thead><tr><th>البند</th><th class="n">المبلغ</th><th></th></tr></thead><tbody id="g-tpl"></tbody></table></div>
-    <div class="row" style="margin-top:12px">
+  <div class="card" style="margin-top:0">
+    <div class="tbl" style="margin-top:0"><table><thead><tr><th>البند</th><th class="n">المبلغ</th><th></th></tr></thead><tbody id="g-tpl"></tbody></table></div>
+    <div class="row" style="margin-top:14px">
       <div><label for="g-tpl-name">بند جديد بالقالب</label><input type="text" id="g-tpl-name" maxlength="60"></div>
       <div><label for="g-tpl-amount">المبلغ</label><input type="number" id="g-tpl-amount" min="0" inputmode="numeric"></div>
       <button class="btn ghost" id="g-tpl-add">إضافة للقالب</button>
     </div>
-    <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="g-apply">إضافة مصاريف الشهر المختار من القالب</button><span class="msg" id="g-apply-msg"></span></div>
+    <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="g-apply">إضافة مصاريف الشهر المختار من القالب</button><span class="msg" id="g-apply-msg" style="margin:0"></span></div>
     <p class="note">البنود الموجودة مسبقاً بنفس الشهر ما تنضاف مرتين. تنسجل بأول يوم من الشهر.</p>
   </div>
   <h2>مصاريف الشهر</h2>
@@ -212,7 +281,7 @@ svg.chart .b-rev{fill:var(--rev)} svg.chart .b-exp{fill:var(--exp)}
 
 <!-- إدخال يومي -->
 <section id="tab-entry" hidden>
-  <div class="panel" style="margin-top:8px">
+  <div class="card" style="margin-top:14px">
     <div class="grid2">
       <div><label for="e-date">التاريخ</label><input type="date" id="e-date"></div>
       <div><label for="e-type">نوع الحركة</label>
@@ -228,12 +297,12 @@ svg.chart .b-rev{fill:var(--rev)} svg.chart .b-exp{fill:var(--exp)}
       <div id="e-sup-wrap" hidden><label for="e-supplier">المجهز</label><select id="e-supplier"></select></div>
       <div id="e-party-wrap"><label for="e-party">الجهة / البيان</label><input type="text" id="e-party" maxlength="80" list="e-party-list" autocomplete="off"><datalist id="e-party-list"></datalist></div>
     </div>
-    <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="e-save">حفظ الحركة</button><span class="msg" id="e-msg"></span></div>
+    <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="e-save">حفظ الحركة</button><span class="msg" id="e-msg" style="margin:0"></span></div>
   </div>
   <h2>حركات يوم <small id="e-view-label"></small></h2>
-  <div class="row" style="margin-bottom:10px"><div style="max-width:220px"><label for="e-view">اختر اليوم</label><input type="date" id="e-view"></div></div>
-  <div class="kpis" id="e-day-kpis"></div>
-  <div class="tbl" style="margin-top:12px"><table>
+  <div class="row" style="margin-bottom:12px"><div style="max-width:220px"><label for="e-view">اختر اليوم</label><input type="date" id="e-view"></div></div>
+  <div class="tiles" id="e-day-kpis"></div>
+  <div class="tbl"><table>
     <thead><tr><th>النوع</th><th>الجهة / المجهز</th><th class="n">المبلغ</th><th></th></tr></thead>
     <tbody id="e-rows"></tbody>
   </table></div>
@@ -241,26 +310,25 @@ svg.chart .b-rev{fill:var(--rev)} svg.chart .b-exp{fill:var(--exp)}
 
 <!-- النسخ الاحتياطي -->
 <section id="tab-backup" hidden>
-  <div class="panel" style="margin-top:8px">
-    <h2 style="margin-top:0">نسخة احتياطية</h2>
-    <p class="note" style="margin-top:0">البيانات تنحفظ بمتصفح هذا الجهاز فقط. إذا انمسحت بيانات المتصفح تضيع. انسخ النص واحفظه بملف نصي كل أسبوع.</p>
-    <div class="row" style="margin-top:10px"><button class="btn" id="b-show">عرض النسخة</button><button class="btn ghost" id="b-copy" hidden>نسخ النص</button></div>
-    <textarea id="b-box" class="mono" rows="6" readonly hidden style="margin-top:10px"></textarea>
+  <div class="card" style="margin-top:14px">
+    <h3>نسخة احتياطية</h3>
+    <p class="cap">البيانات تنحفظ بمتصفح هذا الجهاز فقط. إذا انمسحت بيانات المتصفح تضيع. انسخ النص واحفظه بملف نصي كل أسبوع.</p>
+    <div class="row"><button class="btn" id="b-show">عرض النسخة</button><button class="btn ghost" id="b-copy" hidden>نسخ النص</button></div>
+    <textarea id="b-box" class="mono" rows="6" readonly hidden style="margin-top:12px"></textarea>
     <div class="msg" id="b-msg"></div>
   </div>
-  <div class="panel">
-    <h2 style="margin-top:0">استيراد نسخة</h2>
-    <p class="note" style="margin-top:0">يستبدل كل البيانات الحالية. اختر ملف النسخة، أو الصق نصها هنا.</p>
-    <div class="row" style="margin-top:10px">
-      <div><label for="b-file">ملف النسخة</label><input type="file" id="b-file" accept=".json,.txt,application/json,text/plain"></div>
-    </div>
-    <label for="b-paste" style="margin-top:10px">أو الصق النص</label>
+  <div class="card">
+    <h3>استيراد نسخة</h3>
+    <p class="cap">يستبدل كل البيانات الحالية. اختر ملف النسخة، أو الصق نصها هنا.</p>
+    <div class="row"><div><label for="b-file">ملف النسخة</label><input type="file" id="b-file" accept=".json,.txt,application/json,text/plain"></div></div>
+    <label for="b-paste" style="margin-top:12px">أو الصق النص</label>
     <textarea id="b-paste" class="mono" rows="4"></textarea>
-    <div style="margin-top:10px"><button class="btn" id="b-import">استيراد النص الملصوق</button></div>
+    <div style="margin-top:12px"><button class="btn" id="b-import">استيراد النص الملصوق</button></div>
     <div class="msg" id="b-msg2"></div>
   </div>
-  <div class="panel">
-    <h2 style="margin-top:0">مسح كل البيانات</h2>
+  <div class="card">
+    <h3>مسح كل البيانات</h3>
+    <p class="cap">تمسح كل الحركات والمجهزين من هذا الجهاز.</p>
     <button class="btn danger" id="b-reset">مسح كل شي</button>
   </div>
 </section>
@@ -287,29 +355,28 @@ var TYPES={
   general_expense:{label:"نفقات عامة",cls:"out"}
 };
 var CATS=[
-  {key:"daily_sales",label:"الإيراد اليومي"},
-  {key:"supplier_payment",label:"تسديد الموردين"},
-  {key:"operating_expense",label:"المصاريف التشغيلية"},
-  {key:"general_expense",label:"النفقات العامة"}
+  {key:"daily_sales",label:"الإيراد اليومي",color:"s1"},
+  {key:"supplier_payment",label:"تسديد الموردين",color:"s2"},
+  {key:"operating_expense",label:"المصاريف التشغيلية",color:"s3"},
+  {key:"general_expense",label:"النفقات العامة",color:"s4"}
 ];
 var DEFAULT_SUPPLIERS=[];
-
-/* قالب المصاريف الشهرية يبدأ فارغاً، وتضيف له البنود من تبويب المصاريف الشهرية */
 var DEFAULT_TEMPLATE=[];
 function defaultTemplate(){return DEFAULT_TEMPLATE.map(function(p){return {name:p[0],amount:p[1]};});}
+
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function pad(n){return String(n).padStart(2,"0");}
 function fmt(n){return Math.round(Number(n)||0).toLocaleString("en-US");}
-function money(n){return fmt(n)+" د.ع";}
 function pct(a,b){return b>0?(a/b*100).toFixed(1)+"%":"—";}
+function r1(n){return Math.round(n*10)/10;}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function todayStr(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
 
 /* ---------- الحالة ---------- */
 function freshState(){
   return {v:2,settings:{rate:20,template:defaultTemplate()},
-    suppliers:DEFAULT_SUPPLIERS.map(function(p){return {id:uid(),name:p[0],balance:p[1],asOf:"2026-11-01"};}),
+    suppliers:DEFAULT_SUPPLIERS.map(function(p){return {id:uid(),name:p[0],balance:p[1],asOf:todayStr()};}),
     entries:[]};
 }
 function validEntry(e){
@@ -355,6 +422,24 @@ $("m-yes").addEventListener("click",function(){var f=pendingYes;closeAsk();if(f)
 $("m-no").addEventListener("click",closeAsk);
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("modal").hidden)closeAsk();});
 
+/* ---------- تلميحات الرسوم ---------- */
+var tipBox=document.createElement("div");tipBox.className="tip";tipBox.hidden=true;document.body.appendChild(tipBox);
+function showTip(t,x,y){
+  tipBox.textContent=t;tipBox.hidden=false;
+  var r=tipBox.getBoundingClientRect();
+  var nx=Math.min(Math.max(8,x-r.width/2),window.innerWidth-r.width-8);
+  var ny=y-r.height-14;if(ny<8)ny=y+18;
+  tipBox.style.left=nx+"px";tipBox.style.top=ny+"px";
+}
+function tipEvent(e){
+  var t=e.target&&e.target.closest?e.target.closest("[data-tip]"):null;
+  if(t)showTip(t.getAttribute("data-tip"),e.clientX,e.clientY);else tipBox.hidden=true;
+}
+document.addEventListener("pointerover",tipEvent);
+document.addEventListener("pointermove",function(e){if(!tipBox.hidden)tipEvent(e);});
+document.addEventListener("pointerdown",tipEvent);
+document.addEventListener("scroll",function(){tipBox.hidden=true;},true);
+
 /* ---------- حسابات ---------- */
 function agg(){
   var M={};
@@ -373,6 +458,127 @@ function daysBasis(y,m){
 function totalOut(M,y,m){return get(M,y,m,"supplier_payment")+get(M,y,m,"operating_expense")+get(M,y,m,"general_expense");}
 var period={y:new Date().getFullYear(),m:new Date().getMonth()+1};
 
+/* ---------- عناصر الرسم ---------- */
+function niceStep(x){var p=Math.pow(10,Math.floor(Math.log10(x)));var f=x/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p;}
+function tickLabel(v){var m=v/1e6;return String(Math.abs(m)>=10?Math.round(m):Math.round(m*100)/100);}
+function barPath(x,y0,w,y1,r){
+  var h=Math.abs(y1-y0);r=Math.min(r,h,w/2);
+  x=r1(x);w=r1(w);y0=r1(y0);y1=r1(y1);r=r1(r);
+  if(y1<y0)return "M"+x+","+y0+"V"+(y1+r)+"Q"+x+","+y1+" "+(x+r)+","+y1+"H"+(x+w-r)+"Q"+(x+w)+","+y1+" "+(x+w)+","+(y1+r)+"V"+y0+"Z";
+  return "M"+x+","+y0+"V"+(y1-r)+"Q"+x+","+y1+" "+(x+r)+","+y1+"H"+(x+w-r)+"Q"+(x+w)+","+y1+" "+(x+w)+","+(y1-r)+"V"+y0+"Z";
+}
+/* أعمدة: سلسلة أو سلسلتان، تدعم القيم السالبة */
+function columnsSVG(o){
+  var W=o.W||420,H=o.H||190,pl=30,pr=6,pt=10,pb=22,n=o.labels.length,k=o.series.length,i,j;
+  var mx=0,mn=0;
+  o.series.forEach(function(s){s.vals.forEach(function(v){if(v>mx)mx=v;if(v<mn)mn=v;});});
+  if(o.avg>mx)mx=o.avg;
+  var step=niceStep(Math.max(mx,-mn,1)/4);
+  var top=mx>0?step*Math.ceil(mx/step):0,bot=mn<0?-step*Math.ceil(-mn/step):0;
+  if(top===0&&bot===0)top=step;
+  var iw=W-pl-pr,ih=H-pt-pb,slot=iw/n;
+  function Y(v){return pt+(top-v)/(top-bot)*ih;}
+  var bw=Math.min(24,(slot*0.66-(k-1)*2)/k),gw=k*bw+(k-1)*2;
+  var s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.aria||"")+'">';
+  for(var t=bot;t<=top+1e-9;t+=step){
+    s+='<line class="'+(t===0?"axis":"grid")+'" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+r1(Y(t))+'" y2="'+r1(Y(t))+'"/>';
+    s+='<text x="'+(pl-6)+'" y="'+r1(Y(t)+4)+'" text-anchor="end">'+tickLabel(t)+'</text>';
+  }
+  if(bot===0)s+='<line class="axis" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+r1(Y(0))+'" y2="'+r1(Y(0))+'"/>';
+  for(i=0;i<n;i++){
+    var x0=pl+i*slot+(slot-gw)/2;
+    for(j=0;j<k;j++){
+      var v=o.series[j].vals[i];if(!v)continue;
+      s+='<path class="'+o.series[j].f+'" d="'+barPath(x0+j*(bw+2),Y(0),bw,Y(v),4)+'"/>';
+    }
+    if(o.tickEvery===1||(i+1)%o.tickEvery===0||i===0)s+='<text x="'+r1(pl+i*slot+slot/2)+'" y="'+(H-6)+'" text-anchor="middle">'+o.labels[i]+'</text>';
+    s+='<rect class="hit" x="'+r1(pl+i*slot)+'" y="'+pt+'" width="'+r1(slot)+'" height="'+ih+'" data-tip="'+esc(o.tips[i])+'"/>';
+  }
+  if(o.avg>0)s+='<line class="avg" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+r1(Y(o.avg))+'" y2="'+r1(Y(o.avg))+'"/>';
+  return s+'</svg>';
+}
+/* أعمدة مكدسة للصرف + خط الإيراد */
+function comboSVG(M,y){
+  var W=420,H=230,pl=30,pr=8,pt=18,pb=22,m,rows=[];
+  for(m=1;m<=12;m++)rows.push({m:m,rev:get(M,y,m,"daily_sales"),a:get(M,y,m,"supplier_payment"),b:get(M,y,m,"operating_expense"),c:get(M,y,m,"general_expense")});
+  var mx=1;rows.forEach(function(r){mx=Math.max(mx,r.rev,r.a+r.b+r.c);});
+  var step=niceStep(mx/4),top=step*Math.ceil(mx/step);
+  var iw=W-pl-pr,ih=H-pt-pb,slot=iw/12,bw=Math.min(20,slot*0.6);
+  function Y(v){return pt+(top-v)/top*ih;}
+  var s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="الإيراد اليومي مقابل الصرف لكل شهر">';
+  for(var t=0;t<=top+1e-9;t+=step){
+    s+='<line class="'+(t===0?"axis":"grid")+'" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+r1(Y(t))+'" y2="'+r1(Y(t))+'"/>';
+    s+='<text x="'+(pl-6)+'" y="'+r1(Y(t)+4)+'" text-anchor="end">'+tickLabel(t)+'</text>';
+  }
+  var pts=[],lastRev=null;
+  rows.forEach(function(r,i){
+    var cx=pl+i*slot+slot/2,x=cx-bw/2;
+    var segs=[{v:r.a,f:"f2"},{v:r.b,f:"f3"},{v:r.c,f:"f4"}].filter(function(g){return g.v>0;});
+    var cum=0;
+    segs.forEach(function(g,idx){
+      var yb=Y(cum),yt=Y(cum+g.v),last=idx===segs.length-1;
+      var yb2=idx>0?yb-2:yb;
+      if(last)s+='<path class="'+g.f+'" d="'+barPath(x,yb2,bw,yt,4)+'"/>';
+      else s+='<rect class="'+g.f+'" x="'+r1(x)+'" y="'+r1(yt)+'" width="'+r1(bw)+'" height="'+r1(Math.max(0,yb2-yt))+'"/>';
+      cum+=g.v;
+    });
+    s+='<text x="'+r1(cx)+'" y="'+(H-6)+'" text-anchor="middle">'+r.m+'</text>';
+    pts.push(r.rev>0?{x:cx,y:Y(r.rev),m:r.m}:null);
+    if(r.rev>0)lastRev=pts[pts.length-1];
+  });
+  var d="",open=false;
+  pts.forEach(function(p){if(!p){open=false;return;}d+=(open?"L":"M")+r1(p.x)+","+r1(p.y);open=true;});
+  if(d)s+='<path class="ln" d="'+d+'"/>';
+  pts.forEach(function(p){if(p)s+='<circle class="mk" cx="'+r1(p.x)+'" cy="'+r1(p.y)+'" r="4"/>';});
+  if(lastRev){var lx=Math.min(Math.max(lastRev.x,pl+22),W-pr-22);s+='<text class="dl" x="'+r1(lx)+'" y="'+r1(Math.max(11,lastRev.y-11))+'" text-anchor="middle">الإيراد</text>';}
+  rows.forEach(function(r,i){
+    var tipTxt=MONTHS[r.m-1]+" "+y+"\nالإيراد اليومي: "+fmt(r.rev)+"\nتسديد الموردين: "+fmt(r.a)+"\nالمصاريف التشغيلية: "+fmt(r.b)+"\nالنفقات العامة: "+fmt(r.c);
+    s+='<rect class="hit" x="'+r1(pl+i*slot)+'" y="'+pt+'" width="'+r1(slot)+'" height="'+ih+'" data-tip="'+esc(tipTxt)+'"/>';
+  });
+  return s+'</svg>';
+}
+/* شريط مجزأ: كيف يتوزع الإيراد */
+function segBar(parts,total){
+  var sum=0;parts.forEach(function(p){sum+=p.value;});
+  var rest=Math.max(0,total-sum),whole=Math.max(total,sum);
+  var blocks=parts.filter(function(p){return p.value>0;});
+  if(rest>0)blocks.push({name:"المتبقي من الإيراد",value:rest,color:"rest"});
+  if(!whole||!blocks.length)return '<div class="empty">ما في بيانات لهذه الفترة</div>';
+  var aria=blocks.map(function(b){return b.name+" "+fmt(b.value);}).join("، ");
+  var bar='<div class="seg" role="img" aria-label="'+esc(aria)+'">'+blocks.map(function(b){
+    var share=b.value/whole*100;
+    var tip=b.name+"\n"+fmt(b.value)+" د.ع\n"+share.toFixed(1)+"% من "+(sum>total?"الصرف":"الإيراد");
+    return '<span class="seg-b c-'+b.color+'" style="flex:'+b.value+' 1 0" data-tip="'+esc(tip)+'">'+(share>=12?Math.round(share)+"%":"")+'</span>';
+  }).join("")+'</div>';
+  var legend='<div class="legend">'+blocks.map(function(b){return '<span><i class="sw bg-'+b.color+'"></i>'+esc(b.name)+' <b>'+fmt(b.value)+'</b></span>';}).join("")+'</div>';
+  var warn=sum>total&&total>=0?'<p class="note st-crit">الصرف أعلى من الإيراد اليومي بمقدار '+fmt(sum-total)+' د.ع.</p>':"";
+  return bar+legend+warn;
+}
+function segBlock(title,right,parts,total){
+  return '<div class="seg-title"><span>'+esc(title)+'</span><span>'+esc(right)+'</span></div>'+segBar(parts,total);
+}
+/* أشرطة مرتبة */
+function rankBars(items,color){
+  if(!items.length)return '<div class="empty">ما في بيانات لهذه الفترة</div>';
+  var mx=Math.max.apply(null,items.map(function(i){return i.value;}).concat([1]));
+  return items.map(function(it){
+    var frac=it.value/mx;
+    return '<div class="rb" data-tip="'+esc(it.name+"\n"+fmt(it.value)+" د.ع"+(it.extra?"\n"+it.extra:""))+'"><span class="rb-n">'+esc(it.name)+'</span><span class="rb-t"><i class="bg-'+(it.color||color)+'" style="width:calc((100% - 96px)*'+frac.toFixed(4)+')"></i><b>'+fmt(it.value)+'</b></span></div>';
+  }).join("");
+}
+/* عداد: نسبة من حد */
+function meter(label,value,limit,limitLabel){
+  var ratio=limit>0?value/limit:(value>0?2:0);
+  var w=Math.min(ratio,1)*100;
+  var st=ratio<=0.7?{c:"var(--s1)",k:"ok",t:"✓ مريح"}:ratio<=1?{c:"var(--warn)",k:"warn",t:"! قريب من الحد"}:{c:"var(--crit)",k:"crit",t:"▲ أعلى من "+limitLabel};
+  return '<div class="meter"><div class="meter-h"><span>'+esc(label)+' <b dir="ltr">'+fmt(value)+'</b> من '+esc(limitLabel)+' <b dir="ltr">'+fmt(limit)+'</b></span><span class="st-'+st.k+'">'+(limit>0?(ratio*100).toFixed(0)+"% · ":"")+st.t+'</span></div>'+
+    '<div class="meter-bar" role="img" aria-label="'+esc(label+" "+(ratio*100).toFixed(0)+"%")+'"><i style="width:'+w.toFixed(1)+'%;background:'+st.c+'"></i></div></div>';
+}
+function kpi(label,value,rows,color){
+  return '<div class="tile"><div class="l">'+(color?'<i class="dot bg-'+color+'"></i>':'')+esc(label)+'</div><div class="v">'+fmt(value)+'<small>د.ع</small></div><dl>'+
+    rows.map(function(r){return '<div><dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>';}).join("")+'</dl></div>';
+}
+
 /* ---------- تبويبات ---------- */
 var tab="stats";
 function showTab(name){
@@ -384,9 +590,11 @@ function showTab(name){
   var hasPeriod=(name==="stats"||name==="profit"||name==="debts"||name==="exp");
   $("period").hidden=!hasPeriod;
   $("empty-banner").hidden=state.entries.length>0||!hasPeriod;
+  var tb=$("t-"+name),strip=tb.parentNode;
+  strip.scrollLeft+=(tb.getBoundingClientRect().left+tb.offsetWidth/2)-(strip.getBoundingClientRect().left+strip.clientWidth/2);
   render();
 }
-document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){showTab(b.dataset.tab);});});
+document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){showTab(b.dataset.tab);});});
 
 function fillPeriod(){
   var years={};years[new Date().getFullYear()]=1;years[period.y]=1;
@@ -402,6 +610,7 @@ $("p-month").addEventListener("change",function(){period.m=+this.value;render();
 
 function render(){
   fillPeriod();
+  tipBox.hidden=true;
   if(tab==="stats")renderStats();
   else if(tab==="profit")renderProfit();
   else if(tab==="debts")renderDebts();
@@ -410,31 +619,6 @@ function render(){
 }
 
 /* ---------- الإحصائيات ---------- */
-function kpi(label,value,rows,main){
-  return '<div class="kpi'+(main?" main":"")+'"><div class="l">'+esc(label)+'</div><div class="v">'+fmt(value)+'<small>د.ع</small></div><dl>'+
-    rows.map(function(r){return '<div><dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>';}).join("")+'</dl></div>';
-}
-function niceStep(x){var p=Math.pow(10,Math.floor(Math.log10(x)));var f=x/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p;}
-function chartSVG(M,y){
-  var W=420,H=240,pl=30,pr=6,pt=12,pb=26,m,rows=[];
-  for(m=1;m<=12;m++)rows.push({m:m,rev:get(M,y,m,"daily_sales"),exp:totalOut(M,y,m)});
-  var mx=Math.max.apply(null,rows.map(function(r){return Math.max(r.rev,r.exp);}).concat([1]));
-  var step=niceStep(mx/4),top=step*Math.ceil(mx/step);
-  var iw=W-pl-pr,ih=H-pt-pb,sw=iw/12,bw=sw*0.34;
-  function Y(v){return pt+ih-(v/top)*ih;}
-  var s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="الإيراد اليومي مقابل إجمالي الصرف لكل شهر">';
-  for(var t=0;t<=top+1e-9;t+=step){
-    s+='<line class="grid" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(t)+'" y2="'+Y(t)+'"/>';
-    s+='<text x="'+(pl-5)+'" y="'+(Y(t)+4)+'" text-anchor="end">'+(t/1e6)+'</text>';
-  }
-  rows.forEach(function(r,idx){
-    var cx=pl+idx*sw+sw/2;
-    if(r.rev>0)s+='<rect class="b-rev" x="'+(cx-bw-1)+'" y="'+Y(r.rev)+'" width="'+bw+'" height="'+(pt+ih-Y(r.rev))+'" rx="2"/>';
-    if(r.exp>0)s+='<rect class="b-exp" x="'+(cx+1)+'" y="'+Y(r.exp)+'" width="'+bw+'" height="'+(pt+ih-Y(r.exp))+'" rx="2"/>';
-    s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle">'+r.m+'</text>';
-  });
-  return s+'</svg>';
-}
 function renderStats(){
   var M=agg(),y=period.y,m=period.m;
   var days=daysBasis(y,m);
@@ -442,20 +626,40 @@ function renderStats(){
   var rev=get(M,y,m,"daily_sales"),out=totalOut(M,y,m);
   $("s-month").innerHTML=CATS.map(function(c){
     var v=get(M,y,m,c.key);
-    var rows=[["المعدل اليومي",fmt(v/days)+" د.ع"]];
-    rows.push(c.key==="daily_sales"?["إجمالي الصرف من الإيراد",pct(out,rev)]:["نسبة من الإيراد",pct(v,rev)]);
-    return kpi(c.label,v,rows,c.key==="daily_sales");
+    var rows=[["المعدل اليومي",fmt(v/days)]];
+    rows.push(c.key==="daily_sales"?["الصرف من الإيراد",pct(out,rev)]:["من الإيراد",pct(v,rev)]);
+    return kpi(c.label,v,rows,c.color);
   }).join("");
+  $("s-seg-month").innerHTML=segBar([
+    {name:"تسديد الموردين",value:get(M,y,m,"supplier_payment"),color:"s2"},
+    {name:"المصاريف التشغيلية",value:get(M,y,m,"operating_expense"),color:"s3"},
+    {name:"النفقات العامة",value:get(M,y,m,"general_expense"),color:"s4"}],rev);
+
+  /* أعمدة الأيام */
+  var dim=new Date(y,m,0).getDate(),vals=[],labels=[],tips=[],dd;
+  var prefix=y+"-"+pad(m)+"-";
+  var perDay={};
+  state.entries.forEach(function(e){if(e.type==="daily_sales"&&e.date.slice(0,8)===prefix){perDay[e.date]=(perDay[e.date]||0)+e.amount;}});
+  for(dd=1;dd<=dim;dd++){var v=perDay[prefix+pad(dd)]||0;vals.push(v);labels.push(dd);tips.push(dd+" "+MONTHS[m-1]+"\nالإيراد: "+fmt(v)+" د.ع");}
+  var avg=rev/days;
+  $("s-daily").innerHTML=rev>0?columnsSVG({labels:labels,series:[{vals:vals,f:"f1"}],tips:tips,tickEvery:5,avg:avg,aria:"الإيراد اليومي لكل يوم من الشهر"}):'<div class="empty">ما في إيراد مسجل بهذا الشهر</div>';
+  $("s-daily-key").innerHTML=rev>0?'<span><i class="lk"></i>المعدل اليومي <b>'+fmt(avg)+' د.ع</b></span>':"";
+
   var n=monthsWithData(M,y);
   var yrev=yearSum(M,y,"daily_sales"),yout=yearSum(M,y,"supplier_payment")+yearSum(M,y,"operating_expense")+yearSum(M,y,"general_expense");
   $("s-year-title").innerHTML='السنة: '+y+' <small>المعدل الشهري على أساس '+n+' شهر فيها بيانات</small>';
   $("s-year").innerHTML=CATS.map(function(c){
     var v=yearSum(M,y,c.key);
-    var rows=[["المعدل الشهري",n?fmt(v/n)+" د.ع":"—"]];
-    rows.push(c.key==="daily_sales"?["إجمالي الصرف من الإيراد",pct(yout,yrev)]:["نسبة من الإيراد",pct(v,yrev)]);
-    return kpi(c.label,v,rows,c.key==="daily_sales");
+    var rows=[["المعدل الشهري",n?fmt(v/n):"—"]];
+    rows.push(c.key==="daily_sales"?["الصرف من الإيراد",pct(yout,yrev)]:["من الإيراد",pct(v,yrev)]);
+    return kpi(c.label,v,rows,c.color);
   }).join("");
-  $("s-chart").innerHTML=chartSVG(M,y);
+  $("s-seg-year").innerHTML=segBar([
+    {name:"تسديد الموردين",value:yearSum(M,y,"supplier_payment"),color:"s2"},
+    {name:"المصاريف التشغيلية",value:yearSum(M,y,"operating_expense"),color:"s3"},
+    {name:"النفقات العامة",value:yearSum(M,y,"general_expense"),color:"s4"}],yrev);
+  $("s-combo").innerHTML=(yrev>0||yout>0)?comboSVG(M,y):'<div class="empty">ما في بيانات لهذه السنة</div>';
+
   var html="",tot={daily_sales:0,supplier_payment:0,operating_expense:0,general_expense:0,out:0};
   for(var k=1;k<=12;k++){
     var o=totalOut(M,y,k);
@@ -485,22 +689,33 @@ function sumRows(rs){
   rs.forEach(function(r){for(var k in t)t[k]+=r[k];});return t;
 }
 function sgn(v){return v<0?"neg":(v>0?"pos":"");}
-function profitKpis(r,scopeLabel){
-  return kpi("الأرباح ("+state.settings.rate+"% من الإيراد)",r.p,[["الإيراد اليومي",fmt(r.rev)+" د.ع"]],true)+
-    kpi("الأرباح + الواردات الأخرى",r.pOth,[["واردات أخرى",fmt(r.oth)+" د.ع"]])+
-    kpi("الفرق (أرباح − تشغيلية)",r.diff,[["المصاريف التشغيلية",fmt(r.op)+" د.ع"]])+
-    kpi("الصافي النهائي",r.net,[["النفقات العامة",fmt(r.ge)+" د.ع"]]);
+function profitTiles(r){
+  return kpi("الأرباح "+state.settings.rate+"%",r.p,[["الإيراد اليومي",fmt(r.rev)]],"s1")+
+    kpi("الأرباح + الواردات الأخرى",r.pOth,[["واردات أخرى",fmt(r.oth)]])+
+    kpi("الفرق (أرباح − تشغيلية)",r.diff,[["المصاريف التشغيلية",fmt(r.op)]],"s3")+
+    kpi("الصافي النهائي",r.net,[["النفقات العامة",fmt(r.ge)]],"s4");
 }
 function renderProfit(){
   var M=agg(),y=period.y,m=period.m,rate=state.settings.rate;
   if(document.activeElement!==$("p-rate"))$("p-rate").value=rate;
   $("f-h-profit").textContent="الأرباح "+rate+"%";
+  $("f-leg-profit").textContent="الأرباح "+rate+"%";
   $("f-month-title").textContent="الشهر: "+MONTHS[m-1]+" "+y;
   $("f-year-title").textContent="السنة: "+y;
   var rows=[];for(var k=1;k<=12;k++)rows.push(profitRow(M,y,k,rate));
-  $("f-month").innerHTML=profitKpis(rows[m-1]);
   var tot=sumRows(rows);
-  $("f-year").innerHTML=profitKpis(tot);
+  $("f-month").innerHTML=profitTiles(rows[m-1]);
+  $("f-year").innerHTML=profitTiles(tot);
+  $("f-meters").innerHTML=meter(MONTHS[m-1]+": المصاريف التشغيلية",rows[m-1].op,rows[m-1].p,"الأرباح")+meter("سنة "+y+": المصاريف التشغيلية",tot.op,tot.p,"الأرباح");
+  var labels=[],tip1=[],tip2=[];
+  rows.forEach(function(r,i){
+    labels.push(i+1);
+    tip1.push(MONTHS[i]+" "+y+"\nالأرباح "+rate+"%: "+fmt(r.p)+"\nالمصاريف التشغيلية: "+fmt(r.op)+"\nالفرق: "+fmt(r.diff));
+    tip2.push(MONTHS[i]+" "+y+"\nالصافي النهائي: "+fmt(r.net)+"\nالأرباح + أخرى: "+fmt(r.pOth)+"\nتشغيلية: "+fmt(r.op)+"\nعامة: "+fmt(r.ge));
+  });
+  var any=rows.some(function(r){return r.rev||r.oth||r.op||r.ge;});
+  $("f-chart-pair").innerHTML=any?columnsSVG({labels:labels,series:[{vals:rows.map(function(r){return r.p;}),f:"f1"},{vals:rows.map(function(r){return r.op;}),f:"f3"}],tips:tip1,tickEvery:1,aria:"الأرباح مقابل المصاريف التشغيلية لكل شهر"}):'<div class="empty">ما في بيانات لهذه السنة</div>';
+  $("f-chart-net").innerHTML=any?columnsSVG({labels:labels,series:[{vals:rows.map(function(r){return r.net;}),f:"f1"}],tips:tip2,tickEvery:1,aria:"الصافي النهائي لكل شهر"}):'<div class="empty">ما في بيانات لهذه السنة</div>';
   var html="";
   rows.forEach(function(r,i){
     var has=r.rev||r.oth||r.op||r.ge;
@@ -539,14 +754,18 @@ function suppStats(s,y,m){
 }
 var openSupplier=null;
 function renderDebts(){
-  var y=period.y,m=period.m;
+  var M=agg(),y=period.y,m=period.m;
   var list=state.suppliers.map(function(s){return {s:s,st:suppStats(s,y,m)};}).sort(function(a,b){return b.st.balance-a.st.balance;});
   var total=list.reduce(function(a,x){return a+x.st.balance;},0);
   var payM=list.reduce(function(a,x){return a+x.st.payM;},0),payY=list.reduce(function(a,x){return a+x.st.payY;},0);
   var owing=list.filter(function(x){return x.st.balance>0;}).length;
-  $("d-kpis").innerHTML=kpi("إجمالي الديون الحالية",total,[["عدد المجهزين المطلوب لهم",String(owing)]],true)+
-    kpi("التسديد خلال "+MONTHS[m-1],payM,[["التسديد خلال سنة "+y,fmt(payY)+" د.ع"]])+
+  $("d-kpis").innerHTML=kpi("إجمالي الديون الحالية",total,[["مجهزون مطلوب لهم",String(owing)]],"accent")+
+    kpi("التسديد خلال "+MONTHS[m-1],payM,[["خلال سنة "+y,fmt(payY)]],"s2")+
     kpi("أكبر دين",list.length?list[0].st.balance:0,[["المجهز",list.length?list[0].s.name:"—"]]);
+  $("d-bars").innerHTML=rankBars(list.filter(function(x){return x.st.balance>0;}).map(function(x){return {name:x.s.name,value:x.st.balance,extra:pct(x.st.balance,total)+" من إجمالي الديون"};}),"accent");
+  var vals=[],labels=[],tips=[];
+  for(var k=1;k<=12;k++){var v=get(M,y,k,"supplier_payment");vals.push(v);labels.push(k);tips.push(MONTHS[k-1]+" "+y+"\nتسديد الموردين: "+fmt(v)+" د.ع");}
+  $("d-pay-chart").innerHTML=yearSum(M,y,"supplier_payment")>0?columnsSVG({labels:labels,series:[{vals:vals,f:"f2"}],tips:tips,tickEvery:1,aria:"تسديد الموردين لكل شهر"}):'<div class="empty">ما في تسديدات مسجلة بهذه السنة</div>';
   if(!list.length){$("d-rows").innerHTML='<tr><td colspan="9" class="empty">ما في مجهزين. أضف مجهز من الأسفل.</td></tr>';}
   else $("d-rows").innerHTML=list.map(function(x){
     return '<tr><td>'+esc(x.s.name)+'</td><td class="n '+(x.st.balance>0?"neg":"")+'">'+fmt(x.st.balance)+'</td><td class="n">'+pct(x.st.balance,total)+'</td>'+
@@ -569,13 +788,13 @@ function renderSupplierPanel(){
     return '<tr><td>'+esc(e.date)+'</td><td>'+esc(TYPES[e.type].label)+(after?"":' <span class="sub">(قبل تاريخ الرصيد، للتقارير فقط)</span>')+'</td><td>'+esc(e.party)+'</td>'+
       '<td class="n '+(eff<0?"pos":"neg")+'">'+(after?(eff<0?"−":"+")+fmt(Math.abs(eff)):fmt(Math.abs(eff)))+'</td><td class="n">'+(after?fmt(bal):"")+'</td></tr>';
   }).join("");
-  p.innerHTML='<h2 style="margin-top:0">كشف حساب: '+esc(s.name)+'</h2>'+
-    '<div class="row"><div><label for="x-bal">الرصيد حسب كشف المجهز (دينار)</label><input type="number" id="x-bal" value="'+s.balance+'" min="0" inputmode="numeric"></div>'+
+  p.innerHTML='<h3>كشف حساب: '+esc(s.name)+'</h3>'+
+    '<div class="row" style="margin-top:10px"><div><label for="x-bal">الرصيد حسب كشف المجهز (دينار)</label><input type="number" id="x-bal" value="'+s.balance+'" min="0" inputmode="numeric"></div>'+
     '<div><label for="x-date">بتاريخ</label><input type="date" id="x-date" value="'+esc(s.asOf)+'"></div>'+
     '<button class="btn" id="x-save">تحديث الرصيد</button><button class="btn ghost" id="x-close">إغلاق</button></div>'+
     '<div class="msg" id="x-msg"></div>'+
-    '<p class="note">الدين الحالي = الرصيد بالتاريخ المكتوب + المشتريات الآجلة − التسديدات المسجلة بعد هذا التاريخ.</p>'+
-    '<div class="tbl" style="margin-top:10px"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th>البيان</th><th class="n">المبلغ</th><th class="n">الدين بعدها</th></tr></thead><tbody>'+
+    '<p class="note" style="margin-top:0">الدين الحالي = الرصيد بالتاريخ المكتوب + المشتريات الآجلة − التسديدات المسجلة بعد هذا التاريخ.</p>'+
+    '<div class="tbl"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th>البيان</th><th class="n">المبلغ</th><th class="n">الدين بعدها</th></tr></thead><tbody>'+
     (rows||'<tr><td colspan="5" class="empty">ما في حركات مسجلة لهذا المجهز</td></tr>')+'</tbody></table></div>';
   $("x-save").onclick=function(){
     var v=Math.round(Number($("x-bal").value)),d=$("x-date").value;
@@ -612,7 +831,11 @@ function renderExp(){
     .sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
   var op=0,ge=0,nop=0,nge=0;
   list.forEach(function(e){if(e.type==="operating_expense"){op+=e.amount;nop++;}else{ge+=e.amount;nge++;}});
-  $("g-kpis").innerHTML=kpi("المصاريف التشغيلية",op,[["عدد البنود",String(nop)]],true)+kpi("النفقات العامة",ge,[["عدد البنود",String(nge)]])+kpi("المجموع",op+ge,[["الشهر",MONTHS[m-1]+" "+y]]);
+  $("g-kpis").innerHTML=kpi("المصاريف التشغيلية",op,[["عدد البنود",String(nop)]],"s3")+kpi("النفقات العامة",ge,[["عدد البنود",String(nge)]],"s4")+kpi("المجموع",op+ge,[["الشهر",MONTHS[m-1]+" "+y]]);
+  var byParty={};
+  list.forEach(function(e){var key=e.type+"|"+(e.party||"بدون بيان");var o=byParty[key]||(byParty[key]={name:e.party||"بدون بيان",value:0,color:e.type==="operating_expense"?"s3":"s4",extra:e.type==="operating_expense"?"مصروف تشغيلي":"نفقة عامة"});o.value+=e.amount;});
+  var items=Object.keys(byParty).map(function(k){return byParty[k];}).sort(function(a,b){return b.value-a.value;}).slice(0,10);
+  $("g-bars").innerHTML=rankBars(items,"s3");
   $("g-month-label").textContent=MONTHS[m-1]+" "+y;
   if(expYM!==ym){expYM=ym;var t=todayStr();$("g-date").value=(t.slice(0,7)===ym)?t:ym+"-01";}
   var type=$("g-type").value,seen={},opts=[];
@@ -638,8 +861,7 @@ $("g-save").addEventListener("click",function(){
   state.entries.push({id:uid(),date:date,type:$("g-type").value,amount:amount,party:$("g-party").value.trim(),note:"",supplierId:null});
   if(!save())return;
   $("g-amount").value="";$("g-party").value="";
-  setMsg("g-msg","تمت الإضافة",false);
-  if(date.slice(0,7)!==period.y+"-"+pad(period.m)){setMsg("g-msg","تمت الإضافة (بشهر ثاني غير المعروض)",false);}
+  setMsg("g-msg",date.slice(0,7)!==period.y+"-"+pad(period.m)?"تمت الإضافة (بشهر غير المعروض)":"تمت الإضافة",false);
   renderExp();
 });
 $("g-rows").addEventListener("click",function(ev){
@@ -719,9 +941,9 @@ function renderEntry(){
   var rows=state.entries.filter(function(e){return e.date===day;});
   var sum=function(t){return rows.filter(function(e){return e.type===t;}).reduce(function(a,e){return a+e.amount;},0);};
   var inc=sum("daily_sales")+sum("other_income"),out=sum("supplier_payment")+sum("operating_expense")+sum("general_expense");
-  $("e-day-kpis").innerHTML=kpi("الإيراد اليومي",sum("daily_sales"),[["إيراد آخر",fmt(sum("other_income"))+" د.ع"]],true)+
-    kpi("إجمالي الصرف",out,[["موردين",fmt(sum("supplier_payment"))+" د.ع"]])+
-    kpi("الصافي لهذا اليوم",inc-out,[["إجمالي الوارد",fmt(inc)+" د.ع"]]);
+  $("e-day-kpis").innerHTML=kpi("الإيراد اليومي",sum("daily_sales"),[["إيراد آخر",fmt(sum("other_income"))]],"s1")+
+    kpi("إجمالي الصرف",out,[["موردين",fmt(sum("supplier_payment"))]])+
+    kpi("الصافي لهذا اليوم",inc-out,[["إجمالي الوارد",fmt(inc)]]);
   $("e-rows").innerHTML=rows.length?rows.map(function(e){
     return '<tr><td><span class="tag '+TYPES[e.type].cls+'">'+esc(TYPES[e.type].label)+'</span></td><td>'+esc(e.party)+'</td><td class="n">'+fmt(e.amount)+'</td>'+
       '<td><button class="btn ghost sm" data-del="'+esc(e.id)+'">حذف</button></td></tr>';
