@@ -1,5 +1,5 @@
 /* يخزّن واجهة التطبيق فقط. بيانات الحسابات ما تنخزن هنا أبداً (تجي من Supabase بعد تسجيل الدخول). */
-var CACHE="pharmacy-shell-v8";
+var CACHE="pharmacy-shell-v9";
 var SHELL=["./","index.html","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL);}).then(function(){return self.skipWaiting();}));

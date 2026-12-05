@@ -979,6 +979,7 @@ function renderSupplierPanel(){
       '<td class="n '+(eff<0?"pos":"neg")+'">'+(after?(eff<0?"−":"+")+fmt(Math.abs(eff)):fmt(Math.abs(eff)))+'</td><td class="n">'+(after?fmt(bal):"")+'</td></tr>';
   }).join("");
   p.innerHTML='<h3>كشف حساب: '+esc(s.name)+'</h3>'+
+    '<div class="row" style="margin-top:10px"><div><label for="x-name">اسم المجهز</label><input type="text" id="x-name" maxlength="80" value="'+esc(s.name)+'" autocomplete="off"></div><button class="btn" id="x-rename">حفظ الاسم</button></div>'+
     '<div class="row" style="margin-top:10px"><div><label for="x-bal">الرصيد حسب كشف المجهز (دينار)</label><input type="number" id="x-bal" value="'+s.balance+'" min="0" inputmode="numeric"></div>'+
     '<div><label for="x-date">بتاريخ</label><input type="date" id="x-date" value="'+esc(s.asOf)+'"></div>'+
     '<button class="btn" id="x-save">تحديث الرصيد</button><button class="btn ghost" id="x-close">إغلاق</button></div>'+
@@ -986,6 +987,15 @@ function renderSupplierPanel(){
     '<p class="note" style="margin-top:0">الدين الحالي = الرصيد بالتاريخ المكتوب + المشتريات الآجلة − التسديدات المسجلة بعد هذا التاريخ.</p>'+
     '<div class="tbl"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th>البيان</th><th class="n">المبلغ</th><th class="n">الدين بعدها</th></tr></thead><tbody>'+
     (rows||'<tr><td colspan="5" class="empty">ما في حركات مسجلة لهذا المجهز</td></tr>')+'</tbody></table></div>';
+  $("x-rename").onclick=function(){
+    var nn=$("x-name").value.trim().replace(/\s+/g," "),low=nn.toLowerCase();
+    if(!nn){setMsg("x-msg","اكتب اسم المجهز",true);return;}
+    if(nn===s.name){setMsg("x-msg","الاسم ما تغيّر",true);return;}
+    if(state.suppliers.some(function(z){return z.id!==s.id&&String(z.name).trim().toLowerCase()===low;})){setMsg("x-msg","يوجد مجهز بنفس الاسم",true);return;}
+    var n=0;state.entries.forEach(function(e){if(e.supplierId===s.id){e.party=nn;n++;}});
+    s.name=nn;save();render();
+    setMsg("x-msg","تم تغيير الاسم"+(n?" وتحديثه بـ "+n+" حركة":""),false);
+  };
   $("x-save").onclick=function(){
     var v=Math.round(Number($("x-bal").value)),d=$("x-date").value;
     if(!(v>=0)||!d){setMsg("x-msg","اكتب الرصيد والتاريخ",true);return;}
