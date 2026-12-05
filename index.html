@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2784b0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="حسابات الصيدلية">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>body{margin:0}</style>
 <title>حسابات الصيدلية</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
@@ -186,7 +193,7 @@ tbody tr.click{cursor:pointer}
 <div class="top">
   <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="1" width="36" height="36" rx="11" fill="var(--accent-soft)"/><g transform="rotate(-40 19 19)"><rect x="8" y="14" width="22" height="10" rx="5" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M19 14v10" stroke="var(--accent)" stroke-width="2"/><rect x="9.6" y="15.6" width="9.4" height="6.8" rx="3.4" fill="var(--accent)" opacity=".28"/></g></svg>
   <div><h1>حسابات الصيدلية</h1><p>الإيراد والمصاريف والديون في مكان واحد</p></div>
-  <div class="who"><span id="who-mail"></span><span id="sync"></span><button class="btn ghost sm" id="logout" type="button">خروج</button></div>
+  <div class="who"><span id="who-mail"></span><span id="sync"></span><button class="btn sm" id="install" type="button" hidden>تثبيت التطبيق</button><button class="btn ghost sm" id="logout" type="button">خروج</button></div>
 </div>
 
 <nav class="tabs" role="tablist" aria-label="الأقسام">
@@ -1213,6 +1220,14 @@ $("g-rec").addEventListener("submit",function(ev){
     $("g-rec").hidden=true;history.replaceState(null,"",location.pathname);enter(r.data.user);
   });
 });
+var deferredInstall=null;
+window.addEventListener("beforeinstallprompt",function(ev){ev.preventDefault();deferredInstall=ev;$("install").hidden=false;});
+window.addEventListener("appinstalled",function(){deferredInstall=null;$("install").hidden=true;});
+$("install").addEventListener("click",function(){
+  if(!deferredInstall)return;
+  deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null;$("install").hidden=true;});
+});
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){navigator.serviceWorker.register("sw.js").catch(function(){});}
 function doLogout(){sb.auth.signOut().then(function(){location.reload();});}
 $("logout").addEventListener("click",doLogout);
 $("g-logout").addEventListener("click",doLogout);
