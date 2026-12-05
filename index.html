@@ -224,7 +224,6 @@ details.more[open]>summary::before{content:"▾ "}
         <option value="supplier_payment">تسديد مورد (آجل)</option>
         <option value="supplier_purchase">مشتريات مؤجلة من مورد (تزيد الدين)</option>
         <option value="daily_purchase">مشتريات نقدية</option>
-        <option value="operating_expense">مصروف تشغيلي (فرعي)</option>
         <option value="general_expense">نفقة عامة (مصاريف أخرى)</option></select></div>
       <div><label for="lt-date">التاريخ</label><input type="date" id="lt-date"></div>
       <div id="lt-sup-wrap"><label for="lt-sup">المجهز</label><select id="lt-sup"></select></div>
@@ -232,6 +231,11 @@ details.more[open]>summary::before{content:"▾ "}
       <div><label for="lt-amount">المبلغ (دينار)</label><input type="number" id="lt-amount" min="0" step="1" inputmode="numeric"><div class="sub" id="lt-hint" style="direction:ltr;text-align:right"></div></div>
     </div>
     <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="lt-save">حفظ</button><span class="msg" id="lt-msg" style="margin:0"></span></div>
+  </div>
+  <div class="card">
+    <h3>إضافة مورد جديد</h3>
+    <div class="row"><div><label for="lt-newsup">اسم المورد</label><input type="text" id="lt-newsup" maxlength="80" autocomplete="off"></div><button class="btn" id="lt-addsup" type="button">إضافة المورد</button></div>
+    <div class="msg" id="lt-smsg"></div>
   </div>
   <h2>آخر ما أدخلته</h2>
   <div class="tbl"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الجهة</th><th class="n">المبلغ</th></tr></thead><tbody id="lt-rows"></tbody></table></div>
@@ -1265,6 +1269,12 @@ function enter(user){
 /* ---------- مدخل بيانات (صلاحية محدودة) ---------- */
 var LT_LABEL={supplier_payment:"تسديد مورد",supplier_purchase:"مشتريات مؤجلة",daily_purchase:"مشتريات نقدية",operating_expense:"مصروف تشغيلي",general_expense:"نفقة عامة"};
 var ltSups=[];
+LT_LABEL.supplier_new="مورد جديد";
+function ltAddSup(id,name){
+  var low=String(name).trim().toLowerCase();
+  if(ltSups.some(function(x){return x.id===id||String(x.name).trim().toLowerCase()===low;}))return false;
+  ltSups.push({id:id,name:name});ltSups.sort(function(a,b){return a.name<b.name?-1:1;});return true;
+}
 function ltRefresh(){
   var t=$("lt-type").value,isSup=(t==="supplier_payment"||t==="supplier_purchase"),cash=(t==="daily_purchase");
   $("lt-sup-wrap").hidden=!(isSup||cash);
@@ -1278,6 +1288,7 @@ function ltRows(){
   sb.from("pharm_inbox").select("*").eq("user_id",me.id).order("created_at",{ascending:false}).limit(40).then(function(r){
     if(r.error){$("lt-rows").innerHTML='<tr><td colspan="4" class="empty">'+esc(r.error.message)+'</td></tr>';return;}
     $("lt-rows").innerHTML=r.data.length?r.data.map(function(x){var e=x.entry;
+      if(x.kind==="supplier")return '<tr><td>'+esc(aDay(x.created_at))+'</td><td>مورد جديد</td><td>'+esc(e.name)+'</td><td class="n">—</td></tr>';
       return '<tr><td>'+esc(e.date)+'</td><td>'+esc(LT_LABEL[e.type]||e.type)+'</td><td>'+esc(e.party||"")+'</td><td class="n">'+fmt(Number(e.amount))+'</td></tr>';
     }).join(""):'<tr><td colspan="4" class="empty">ما أدخلت شي بعد</td></tr>';
   });
@@ -1286,12 +1297,28 @@ function startLite(){
   $("lt-mail").textContent=me.email||"";
   $("lt-date").value=todayStr();
   sb.rpc("pharm_supplier_names").then(function(r){
-    ltSups=(r.data||[]).slice().sort(function(a,b){return a.name<b.name?-1:1;});
-    ltRefresh();
+    ltSups=(r.data||[]).slice();
+    sb.from("pharm_inbox").select("*").eq("user_id",me.id).eq("kind","supplier").then(function(q){
+      (q.data||[]).forEach(function(x){ltAddSup(x.entry.id,x.entry.name);});
+      ltRefresh();
+    });
   });
   ltRefresh();ltRows();
   $("gate").hidden=true;$("app").hidden=true;$("lite").hidden=false;
 }
+$("lt-addsup").addEventListener("click",function(){
+  var name=$("lt-newsup").value.trim().replace(/\s+/g," ");
+  if(!name){setMsg("lt-smsg","اكتب اسم المورد",true);return;}
+  var low=name.toLowerCase();
+  if(ltSups.some(function(x){return String(x.name).trim().toLowerCase()===low;})){setMsg("lt-smsg","هذا المورد موجود مسبقاً",true);return;}
+  $("lt-addsup").disabled=true;
+  var id="s"+uid();
+  sb.from("pharm_inbox").insert({kind:"supplier",entry:{id:id,name:name}}).then(function(r){
+    $("lt-addsup").disabled=false;
+    if(r.error){setMsg("lt-smsg","ما انحفظ: "+r.error.message,true);return;}
+    ltAddSup(id,name);$("lt-newsup").value="";ltRefresh();ltRows();setMsg("lt-smsg","تمت إضافة المورد",false);
+  });
+});
 $("lt-type").addEventListener("change",ltRefresh);
 $("lt-sup").addEventListener("change",ltRefresh);
 $("lt-amount").addEventListener("input",function(){var v=Number(this.value);$("lt-hint").textContent=v>0?fmt(v)+" د.ع":"";});
@@ -1318,9 +1345,19 @@ function mergeInbox(){
   sb.from("pharm_inbox").select("*").eq("merged",false).order("created_at").then(function(r){
     if(r.error||!r.data||!r.data.length){merging=false;return;}
     var have={};state.entries.forEach(function(e){have[e.id]=1;});
-    var added=0;
+    var added=0,idMap={};
+    r.data.forEach(function(x){
+      if(x.kind!=="supplier")return;var e=x.entry;if(!e||!e.name)return;
+      var low=String(e.name).trim().toLowerCase();
+      var ex=state.suppliers.filter(function(z){return z.id===e.id||String(z.name).trim().toLowerCase()===low;})[0];
+      if(ex){idMap[e.id]=ex.id;return;}
+      var d=new Date(new Date(x.created_at).getTime()-86400000);
+      state.suppliers.push({id:String(e.id),name:String(e.name).trim(),balance:0,asOf:d.toISOString().slice(0,10)});added++;
+    });
     r.data.forEach(function(x){var e=x.entry;
+      if(x.kind==="supplier")return;
       if(!e||have[e.id])return;
+      if(e.supplierId&&idMap[e.supplierId])e.supplierId=idMap[e.supplierId];
       var o={id:String(e.id||x.id),date:e.date,type:e.type,amount:Number(e.amount),party:e.party||"",note:"",supplierId:e.supplierId||null};
       if(validEntry(o)){state.entries.push(o);have[o.id]=1;added++;}
     });
@@ -1329,7 +1366,7 @@ function mergeInbox(){
       if(w.error){merging=false;syncMsg("فشل الحفظ",true);return;}
       sb.from("pharm_inbox").update({merged:true}).in("id",ids).then(function(){
         merging=false;
-        if(added){setMsg("e-msg","أضيفت "+added+" حركة من مدخلي البيانات",false);render();}
+        if(added){setMsg("e-msg","أضيفت "+added+" عنصر من مدخلي البيانات",false);render();}
       });
     });
   });
