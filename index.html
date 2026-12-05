@@ -181,6 +181,17 @@ tbody tr.click{cursor:pointer}
 .ad .old{text-decoration:line-through;opacity:.75}
 .nw{white-space:nowrap;direction:ltr;unicode-bidi:isolate}
 .tag.add{color:var(--good)} .tag.edit{color:var(--warn-ink)} .tag.del{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:14px;color:var(--muted)}
+.chip b{color:var(--ink);font-weight:600}
+.chip small{font-size:13px;color:var(--muted)}
+details.more{margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+details.more>summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"◂ ";color:var(--muted)}
+details.more[open]>summary::before{content:"▾ "}
+.moreb{padding:0 14px 16px}
+.mh{margin:18px 0 8px;font-size:16px;font-weight:600}
 @media (max-width:640px){.top{flex-wrap:wrap}.who{flex:1 1 100%;justify-content:space-between;order:3}.who span{max-width:none;flex:1}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -257,26 +268,36 @@ tbody tr.click{cursor:pointer}
 <!-- الإحصائيات -->
 <section id="tab-stats" hidden>
   <h2 id="s-month-title">الشهر</h2>
-  <div class="tiles" id="s-month"></div>
-  <div class="card"><h3>كيف تتوزع أموال الشهر</h3><p class="cap">حصة كل بند من الإيراد اليومي.</p><div id="s-seg-month"></div></div>
+  <div class="chips" id="s-chips"></div>
   <div class="card"><h3>الإيراد اليومي خلال الشهر</h3><p class="cap">كل عمود يوم. المحور بملايين الدنانير.</p><div id="s-daily"></div><div class="legend" id="s-daily-key"></div></div>
+  <div class="card"><h3>كيف تتوزع أموال الشهر</h3><p class="cap">حصة كل بند من الإيراد اليومي.</p><div id="s-seg-month"></div></div>
+  <div class="card"><h3>المشتريات النقدية خلال الشهر</h3><p class="cap">كل عمود يوم. المحور بملايين الدنانير.</p><div id="s-buy-daily"></div><div class="legend" id="s-buy-key"></div></div>
 
   <h2 id="s-year-title">السنة</h2>
-  <div class="tiles" id="s-year"></div>
-  <div class="card"><h3>كيف تتوزع أموال السنة</h3><p class="cap">حصة كل بند من الإيراد اليومي للسنة.</p><div id="s-seg-year"></div></div>
+  <div class="chips" id="s-chips-y"></div>
   <div class="card"><h3>الإيراد والصرف شهرياً</h3><p class="cap">الأعمدة هي الصرف مقسوماً على بنوده، والخط هو الإيراد اليومي. المحور بملايين الدنانير.</p>
     <div class="legend"><span><i class="lk rev"></i>الإيراد اليومي</span><span><i class="sw bg-s2"></i>تسديد الموردين</span><span><i class="sw bg-s3"></i>المصاريف التشغيلية</span><span><i class="sw bg-s4"></i>النفقات العامة</span></div>
     <div id="s-combo" style="margin-top:8px"></div></div>
-  <h2 id="s-buy-title">المشتريات اليومية</h2>
-  <div class="tiles" id="s-buy"></div>
-  <div class="card"><h3>المشتريات خلال الشهر</h3><p class="cap">كل عمود يوم. المحور بملايين الدنانير.</p><div id="s-buy-daily"></div><div class="legend" id="s-buy-key"></div></div>
-  <div class="card"><h3>المشتريات شهرياً خلال السنة</h3><p class="cap">كل عمود شهر. المحور بملايين الدنانير.</p><div id="s-buy-year"></div><div class="legend" id="s-buy-ykey"></div></div>
-  <h2>جدول الأشهر</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>الشهر</th><th class="n">الإيراد اليومي</th><th class="n">تسديد الموردين</th><th class="n">المصاريف التشغيلية</th><th class="n">النفقات العامة</th><th class="n">إجمالي الصرف</th></tr></thead>
-    <tbody id="s-rows"></tbody>
-  </table></div>
-  <p class="note" id="s-note"></p>
+  <div class="card"><h3>كيف تتوزع أموال السنة</h3><p class="cap">حصة كل بند من الإيراد اليومي للسنة.</p><div id="s-seg-year"></div></div>
+  <div class="card"><h3>المشتريات النقدية شهرياً</h3><p class="cap">كل عمود شهر. المحور بملايين الدنانير.</p><div id="s-buy-year"></div><div class="legend" id="s-buy-ykey"></div></div>
+
+  <details class="more">
+    <summary>الأرقام التفصيلية والجدول</summary>
+    <div class="moreb">
+      <h3 class="mh">أرقام الشهر</h3>
+      <div class="tiles" id="s-month"></div>
+      <h3 class="mh">أرقام السنة</h3>
+      <div class="tiles" id="s-year"></div>
+      <h3 class="mh" id="s-buy-title">المشتريات اليومية</h3>
+      <div class="tiles" id="s-buy"></div>
+      <h3 class="mh">جدول الأشهر</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>الشهر</th><th class="n">الإيراد اليومي</th><th class="n">تسديد الموردين</th><th class="n">المصاريف التشغيلية</th><th class="n">النفقات العامة</th><th class="n">إجمالي الصرف</th></tr></thead>
+        <tbody id="s-rows"></tbody>
+      </table></div>
+      <p class="note" id="s-note"></p>
+    </div>
+  </details>
 </section>
 
 <!-- الأرباح -->
@@ -815,6 +836,9 @@ function renderStats(){
   html+='<tr class="tot"><td>المجموع السنوي</td>'+CATS.map(function(c){return '<td class="n">'+fmt(tot[c.key])+'</td>';}).join("")+'<td class="n">'+fmt(tot.out)+'</td></tr>';
   html+='<tr class="tot"><td>المعدل الشهري</td>'+CATS.map(function(c){return '<td class="n">'+(n?fmt(tot[c.key]/n):"—")+'</td>';}).join("")+'<td class="n">'+(n?fmt(tot.out/n):"—")+'</td></tr>';
   $("s-rows").innerHTML=html;
+  function chip(label,v,c){return '<span class="chip"><i class="dot bg-'+c+'"></i>'+esc(label)+' <b>'+fmt(v)+'</b><small>د.ع</small></span>';}
+  $("s-chips").innerHTML=chip("الإيراد",rev,"s1")+chip("الصرف",out,"s2")+chip("مشتريات نقدية",get(M,y,m,"daily_purchase"),"s5");
+  $("s-chips-y").innerHTML=chip("الإيراد",yrev,"s1")+chip("الصرف",yout,"s2")+chip("مشتريات نقدية",yearSum(M,y,"daily_purchase"),"s5");
   renderBuy(M,y,m,days,rev,yrev,n);
   $("s-note").textContent="اضغط على أي شهر بالجدول لعرض تفاصيله فوق. إجمالي الصرف = تسديد الموردين + المصاريف التشغيلية + النفقات العامة. المشتريات اليومية لها إحصائيات مستقلة ولا تدخل بإجمالي الصرف.";
 }
@@ -833,6 +857,7 @@ function renderBuy(M,y,m,days,rev,yrev,n){
   for(k=1;k<=12;k++){var q=get(M,y,k,"daily_purchase");mv.push(q);ml.push(k);mt.push(MONTHS[k-1]+" "+y+"\nالمشتريات: "+fmt(q)+" د.ع");}
   var mavg=n?yv/n:0;
   $("s-buy-year").innerHTML=yv>0?columnsSVG({labels:ml,series:[{vals:mv,f:"f5"}],tips:mt,tickEvery:1,avg:mavg,aria:"المشتريات الشهرية خلال السنة"}):'<div class="empty">ما في مشتريات مسجلة بهذه السنة</div>';
+  $("s-buy-daily").parentNode.hidden=!(v>0);$("s-buy-year").parentNode.hidden=!(yv>0);
   $("s-buy-ykey").innerHTML=yv>0?'<span><i class="lk"></i>المعدل الشهري <b>'+fmt(mavg)+' د.ع</b></span>':"";
 }
 $("s-rows").addEventListener("click",function(ev){
