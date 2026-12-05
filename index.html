@@ -170,6 +170,17 @@ tbody tr.click{cursor:pointer}
 .urow .em{flex:1 1 200px;min-width:0;direction:ltr;text-align:right;overflow-wrap:anywhere}
 .badge{font-size:13.5px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
 .badge.approved{color:var(--good);border-color:var(--good)} .badge.blocked{color:var(--bad);border-color:var(--bad)} .badge.pending{color:var(--warn-ink);border-color:var(--warn-ink)}
+.arow{padding:12px 0;border-top:1px solid var(--line)}
+.arow:first-child{border-top:0;padding-top:2px}
+.ah{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ah .when{color:var(--muted);font-size:14px;direction:ltr;unicode-bidi:embed}
+.ah .who2{color:var(--muted);font-size:14px;direction:ltr;overflow-wrap:anywhere}
+.ad{margin:6px 0 0;font-size:15px;line-height:1.7}
+.ad .chg{display:block;color:var(--muted);font-size:14px}
+.ad .chg b{color:var(--ink);font-weight:500}
+.ad .old{text-decoration:line-through;opacity:.75}
+.nw{white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.tag.add{color:var(--good)} .tag.edit{color:var(--warn-ink)} .tag.del{color:var(--bad)}
 @media (max-width:640px){.top{flex-wrap:wrap}.who{flex:1 1 100%;justify-content:space-between;order:3}.who span{max-width:none;flex:1}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -229,6 +240,7 @@ tbody tr.click{cursor:pointer}
   <button role="tab" id="t-cbuy" data-tab="cbuy">مشتريات نقدية</button>
   <button role="tab" id="t-entry" data-tab="entry">إدخال يومي</button>
   <button role="tab" id="t-backup" data-tab="backup">النسخ الاحتياطي</button>
+  <button role="tab" id="t-audit" data-tab="audit" hidden>سجل الحركات</button>
   <button role="tab" id="t-users" data-tab="users" hidden>المستخدمون</button>
 </nav>
 
@@ -423,6 +435,20 @@ tbody tr.click{cursor:pointer}
     <button class="btn danger" id="b-reset">مسح كل شي</button>
   </div>
 </section>
+<section id="tab-audit" hidden>
+  <div class="period" style="padding-top:14px">
+    <div class="field"><label for="a-range">الفترة</label><select id="a-range"><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوم</option><option value="90">آخر 90 يوم</option><option value="0">كل السجل</option></select></div>
+    <div class="field"><label for="a-user">المستخدم</label><select id="a-user"></select></div>
+    <div class="field"><label for="a-act">نوع الحركة</label><select id="a-act"><option value="">الكل</option><option value="add">إضافة</option><option value="edit">تعديل</option><option value="delete">حذف</option><option value="other">أخرى (استيراد، صلاحيات)</option></select></div>
+  </div>
+  <div class="tiles" id="a-kpis" style="margin-top:14px"></div>
+  <div class="card"><h3>النشاط اليومي</h3><p class="cap">عدد الحركات المسجلة كل يوم. المحور بعدد الحركات.</p><div id="a-daily"></div></div>
+  <div class="card"><h3>نوع العمليات</h3><p class="cap">حصة الإضافة والتعديل والحذف من الحركات.</p><div id="a-seg"></div></div>
+  <div class="card"><h3>حسب المستخدم</h3><p class="cap">كم حركة سجّل كل حساب.</p><div id="a-users"></div></div>
+  <div class="card"><h3>حسب نوع البند</h3><p class="cap">أي أنواع الحسابات تتغير أكثر.</p><div id="a-types"></div></div>
+  <h2>التفاصيل <small id="a-count"></small></h2>
+  <div class="card" style="margin-top:0"><div id="a-list"></div><div class="msg" id="a-msg"></div></div>
+</section>
 <section id="tab-users" hidden>
   <div class="card">
     <h3>المستخدمون</h3>
@@ -587,7 +613,7 @@ function columnsSVG(o){
   var mx=0,mn=0;
   o.series.forEach(function(s){s.vals.forEach(function(v){if(v>mx)mx=v;if(v<mn)mn=v;});});
   if(o.avg>mx)mx=o.avg;
-  var step=niceStep(Math.max(mx,-mn,1)/4);
+  var step=niceStep(Math.max(mx,-mn,1)/4);if(o.raw)step=Math.max(1,Math.ceil(step));
   var top=mx>0?step*Math.ceil(mx/step):0,bot=mn<0?-step*Math.ceil(-mn/step):0;
   if(top===0&&bot===0)top=step;
   var iw=W-pl-pr,ih=H-pt-pb,slot=iw/n;
@@ -596,7 +622,7 @@ function columnsSVG(o){
   var s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.aria||"")+'">';
   for(var t=bot;t<=top+1e-9;t+=step){
     s+='<line class="'+(t===0?"axis":"grid")+'" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+r1(Y(t))+'" y2="'+r1(Y(t))+'"/>';
-    s+='<text x="'+(pl-6)+'" y="'+r1(Y(t)+4)+'" text-anchor="end">'+tickLabel(t)+'</text>';
+    s+='<text x="'+(pl-6)+'" y="'+r1(Y(t)+4)+'" text-anchor="end">'+(o.raw?String(t):tickLabel(t))+'</text>';
   }
   if(bot===0)s+='<line class="axis" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+r1(Y(0))+'" y2="'+r1(Y(0))+'"/>';
   for(i=0;i<n;i++){
@@ -697,7 +723,7 @@ function kpi(label,value,rows,color){
 var tab="stats";
 function showTab(name){
   tab=name;
-  ["stats","profit","debts","exp","cbuy","entry","backup","users"].forEach(function(t){
+  ["stats","profit","debts","exp","cbuy","entry","backup","audit","users"].forEach(function(t){
     $("tab-"+t).hidden=(t!==name);
     $("t-"+t).setAttribute("aria-selected",t===name?"true":"false");
   });
@@ -707,6 +733,7 @@ function showTab(name){
   var tb=$("t-"+name),strip=tb.parentNode;
   strip.scrollLeft+=(tb.getBoundingClientRect().left+tb.offsetWidth/2)-(strip.getBoundingClientRect().left+strip.clientWidth/2);
   if(name==="users"&&sb)renderUsers();
+  if(name==="audit"&&sb)loadAudit();
   if(loaded&&sb&&!merging&&Date.now()-lastMerge>30000&&typeof mergeInbox==="function")mergeInbox();
   render();
 }
@@ -1200,7 +1227,7 @@ function enter(user){
       var st=d.data?normalize(d.data.data):null;
       state=st||freshState();loaded=true;
       $("who-mail").textContent=user.email||"";
-      $("t-users").hidden=(myRole!=="admin");
+      $("t-users").hidden=(myRole!=="admin");$("t-audit").hidden=(myRole!=="admin");
       $("gate").hidden=true;$("app").hidden=false;
       period.y=new Date().getFullYear();
       showTab("stats");
@@ -1281,6 +1308,83 @@ function mergeInbox(){
     });
   });
 }
+/* ---------- سجل الحركات (للمشرف) ---------- */
+var auditRows=[],auditLoaded=false;
+var TYPE_AR={daily_sales:"إيراد يومي",other_income:"إيراد آخر",supplier_payment:"تسديد مورد",supplier_purchase:"مشتريات آجلة",daily_purchase:"مشتريات نقدية",operating_expense:"مصروف تشغيلي",general_expense:"نفقة عامة"};
+var FIELD_AR={date:"التاريخ",type:"النوع",amount:"المبلغ",party:"الجهة",note:"الملاحظة",supplierId:"المجهز",name:"الاسم",balance:"الرصيد",asOf:"تاريخ الرصيد",rate:"نسبة الربح"};
+function aWhen(t){try{return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Baghdad",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(t));}catch(e){return t;}}
+function aDay(t){var p=aWhen(t).split(",")[0].split("/");return p[2]+"-"+p[1]+"-"+p[0];}
+function aGroup(r){return r.action==="add"?"add":r.action==="edit"?"edit":r.action==="delete"?"delete":"other";}
+function loadAudit(){
+  var days=+$("a-range").value;
+  var q=sb.from("pharm_activity").select("*");
+  if(days>0)q=q.gte("at",new Date(Date.now()-days*86400000).toISOString());
+  q.order("at",{ascending:false}).limit(1500).then(function(r){
+    if(r.error){$("a-msg").textContent=r.error.message;$("a-msg").className="msg err";return;}
+    auditRows=r.data||[];auditLoaded=true;
+    var cur=$("a-user").value,seen={},opts=['<option value="">كل المستخدمين</option>'];
+    auditRows.forEach(function(x){if(x.email&&!seen[x.email]){seen[x.email]=1;opts.push('<option value="'+esc(x.email)+'">'+esc(x.email)+'</option>');}});
+    $("a-user").innerHTML=opts.join("");if(seen[cur])$("a-user").value=cur;
+    renderAudit();
+  });
+}
+function auditFiltered(){
+  var u=$("a-user").value,a=$("a-act").value;
+  return auditRows.filter(function(x){return (!u||x.email===u)&&(!a||aGroup(x)===a);});
+}
+function aDetail(x){
+  var A=x.after||{},B=x.before||{};
+  if(x.kind==="bulk")return 'استيراد أو تعديل جماعي: أضيف '+fmt(A.added)+' وعُدّل '+fmt(A.edited)+' وحُذف '+fmt(A.deleted)+' (المجموع بعدها '+fmt(A.entries_total)+' حركة)';
+  if(x.kind==="settings")return 'تغيير الإعدادات'+(A.rate!==B.rate?' (نسبة الربح '+esc(B.rate)+'% ← '+esc(A.rate)+'%)':' (قالب المصاريف الشهرية)');
+  if(x.kind==="user")return 'تغيير صلاحية '+esc(x.ref)+': '+aRole(B)+' ← '+aRole(A);
+  var base=x.action==="delete"?B:A,isSup=x.kind==="supplier";
+  var title=isSup?'المجهز <b>'+esc(base.name||"")+'</b>':'<b>'+esc(TYPE_AR[base.type]||base.type||"")+'</b> '+(base.party?esc(base.party)+' ':"")+'بمبلغ <b>'+fmt(base.amount)+'</b> د.ع بتاريخ <span class="nw">'+esc(base.date||"")+'</span>';
+  if(x.action==="add"&&isSup)title+=' (رصيد '+fmt(base.balance)+' د.ع)';
+  var out=title+(x.via==="inbox"?' <span class="sub">(أدخلها مدخل بيانات)</span>':"");
+  if(x.action==="edit"){
+    var ch=[];Object.keys(A).forEach(function(k){
+      if(JSON.stringify(A[k])!==JSON.stringify(B[k])){
+        var f=function(v){return k==="type"?(TYPE_AR[v]||v):(k==="amount"||k==="balance")?fmt(v)+" د.ع":(v===null||v===undefined||v==="")?"—":String(v);};
+        ch.push('<span class="chg"><b>'+esc(FIELD_AR[k]||k)+':</b> <span class="old">'+esc(f(B[k]))+'</span> ← '+esc(f(A[k]))+'</span>');
+      }});
+    out=(isSup?'المجهز <b>'+esc(A.name||"")+'</b>':'<b>'+esc(TYPE_AR[A.type]||A.type)+'</b> '+esc(A.party||""))+ch.join("");
+  }
+  return out;
+}
+function aRole(o){return o.status==="blocked"?"موقوف":o.status==="pending"?"بانتظار الموافقة":o.role==="entry"?"مدخل بيانات":o.role==="admin"?"مشرف":"صلاحية كاملة";}
+function aTag(x){var g=aGroup(x);return g==="add"?'<span class="tag add">إضافة</span>':g==="edit"?'<span class="tag edit">تعديل</span>':g==="delete"?'<span class="tag del">حذف</span>':'<span class="tag">'+(x.kind==="user"?"صلاحيات":x.kind==="bulk"?"استيراد":"إعدادات")+'</span>';}
+function renderAudit(){
+  var rows=auditFiltered();
+  var cnt={add:0,edit:0,delete:0,other:0},byUser={},byType={},byDay={},mx=0;
+  rows.forEach(function(x){
+    cnt[aGroup(x)]++;
+    byUser[x.email||"—"]=(byUser[x.email||"—"]||0)+1;
+    var d=aDay(x.at);byDay[d]=(byDay[d]||0)+1;
+    var b=x.action==="delete"?x.before:x.after;
+    if(x.kind==="entry"&&b&&b.type){var n=TYPE_AR[b.type]||b.type;byType[n]=(byType[n]||0)+1;}
+    else if(x.kind==="supplier"){byType["مجهزون"]=(byType["مجهزون"]||0)+1;}
+  });
+  var users=Object.keys(byUser).length;
+  function ct(l,v,c,sub){return '<div class="tile"><div class="l">'+(c?'<i class="dot bg-'+c+'"></i>':'')+esc(l)+'</div><div class="v">'+fmt(v)+'<small>حركة</small></div><dl><div><dt>'+esc(sub)+'</dt><dd></dd></div></dl></div>';}
+  $("a-kpis").innerHTML=ct("الإجمالي",rows.length,"",users+" مستخدم")+ct("إضافة",cnt.add,"s1","حركة جديدة")+ct("تعديل",cnt.edit,"s2","تغيير قيم")+ct("حذف",cnt.delete,"s4","حركة محذوفة");
+  /* النشاط اليومي: آخر N يوم */
+  var days=+$("a-range").value||30;if(days>90)days=90;
+  var labels=[],vals=[],tips=[],d0=new Date(),i;
+  for(i=days-1;i>=0;i--){var d=new Date(d0.getTime()-i*86400000);var key=aDay(d.toISOString());var v=byDay[key]||0;
+    vals.push(v);labels.push(key.slice(8));tips.push(key+"\nالحركات: "+v);}
+  $("a-daily").innerHTML=rows.length?columnsSVG({labels:labels,series:[{vals:vals,f:"f1"}],tips:tips,tickEvery:days>40?10:(days>10?5:1),raw:true,aria:"عدد الحركات لكل يوم"}):'<div class="empty">ما في حركات بهذه الفترة</div>';
+  var tot=rows.length;
+  var parts=[{n:"إضافة",v:cnt.add,c:"s1"},{n:"تعديل",v:cnt.edit,c:"s2"},{n:"حذف",v:cnt.delete,c:"s4"},{n:"أخرى",v:cnt.other,c:"rest"}].filter(function(p){return p.v>0;});
+  $("a-seg").innerHTML=tot?'<div class="seg" role="img" aria-label="'+esc(parts.map(function(p){return p.n+" "+p.v;}).join("، "))+'">'+parts.map(function(p){var sh=p.v/tot*100;return '<span class="seg-b c-'+p.c+'" style="flex:'+p.v+' 1 0" data-tip="'+esc(p.n+"\n"+p.v+" حركة\n"+sh.toFixed(1)+"%")+'">'+(sh>=12?Math.round(sh)+"%":"")+'</span>';}).join("")+'</div><div class="legend">'+parts.map(function(p){return '<span><i class="sw bg-'+p.c+'"></i>'+p.n+' <b>'+p.v+'</b></span>';}).join("")+'</div>':'<div class="empty">ما في حركات بهذه الفترة</div>';
+  function rk(o,c){return rankBars(Object.keys(o).map(function(k){return {name:(k.indexOf("@")>0?k.split("@")[0]:k),value:o[k],extra:"حركة\n"+k};}).sort(function(a,b){return b.value-a.value;}).slice(0,10),c);}
+  $("a-users").innerHTML=rk(byUser,"s3");$("a-types").innerHTML=rk(byType,"s5");
+  $("a-count").textContent=rows.length>300?"آخر 300 من "+rows.length:"";
+  $("a-list").innerHTML=rows.slice(0,300).map(function(x){
+    return '<div class="arow"><div class="ah">'+aTag(x)+'<span class="who2">'+esc(x.email||"—")+'</span><span class="when">'+esc(aWhen(x.at))+'</span></div><div class="ad">'+aDetail(x)+'</div></div>';
+  }).join("")||'<div class="empty">ما في حركات بهذه الفترة</div>';
+}
+["a-user","a-act"].forEach(function(id){$(id).addEventListener("change",function(){if(auditLoaded)renderAudit();});});
+$("a-range").addEventListener("change",loadAudit);
 function renderUsers(){
   sb.from("pharm_users").select("*").order("created_at",{ascending:false}).then(function(r){
     var box=$("u-list");
