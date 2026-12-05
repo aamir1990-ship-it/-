@@ -190,6 +190,30 @@ tbody tr.click{cursor:pointer}
   </form>
   <div class="msg" id="g-msg" role="status"></div>
 </div>
+<div class="wrap" id="lite" hidden>
+  <div class="top">
+    <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="1" width="36" height="36" rx="11" fill="var(--accent-soft)"/><g transform="rotate(-40 19 19)"><rect x="8" y="14" width="22" height="10" rx="5" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M19 14v10" stroke="var(--accent)" stroke-width="2"/></g></svg>
+    <div><h1>إدخال يومي</h1><p>تسجيل التسديد والمشتريات والمصاريف</p></div>
+    <div class="who"><span id="lt-mail"></span><button class="btn ghost sm" id="lt-logout" type="button">خروج</button></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="grid2">
+      <div><label for="lt-type">نوع الحركة</label><select id="lt-type">
+        <option value="supplier_payment">تسديد مورد (آجل)</option>
+        <option value="daily_purchase">مشتريات نقدية</option>
+        <option value="operating_expense">مصروف تشغيلي (فرعي)</option>
+        <option value="general_expense">نفقة عامة (مصاريف أخرى)</option></select></div>
+      <div><label for="lt-date">التاريخ</label><input type="date" id="lt-date"></div>
+      <div id="lt-sup-wrap"><label for="lt-sup">المجهز</label><select id="lt-sup"></select></div>
+      <div id="lt-party-wrap" hidden><label for="lt-party">الجهة / البيان</label><input type="text" id="lt-party" maxlength="80" autocomplete="off"></div>
+      <div><label for="lt-amount">المبلغ (دينار)</label><input type="number" id="lt-amount" min="0" step="1" inputmode="numeric"><div class="sub" id="lt-hint" style="direction:ltr;text-align:right"></div></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="lt-save">حفظ</button><span class="msg" id="lt-msg" style="margin:0"></span></div>
+  </div>
+  <h2>آخر ما أدخلته</h2>
+  <div class="tbl"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الجهة</th><th class="n">المبلغ</th></tr></thead><tbody id="lt-rows"></tbody></table></div>
+  <p class="note">الحركات تنضاف لحسابات الصيدلية بعد ما يفتح الموقع مشرف أو مستخدم كامل الصلاحية. للتصحيح أو الحذف راجع المشرف.</p>
+</div>
 <div class="wrap" id="app" hidden>
 <div class="top">
   <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="1" width="36" height="36" rx="11" fill="var(--accent-soft)"/><g transform="rotate(-40 19 19)"><rect x="8" y="14" width="22" height="10" rx="5" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M19 14v10" stroke="var(--accent)" stroke-width="2"/><rect x="9.6" y="15.6" width="9.4" height="6.8" rx="3.4" fill="var(--accent)" opacity=".28"/></g></svg>
@@ -402,7 +426,7 @@ tbody tr.click{cursor:pointer}
 <section id="tab-users" hidden>
   <div class="card">
     <h3>المستخدمون</h3>
-    <p class="cap">أي حساب جديد يبقى بانتظار موافقتك ولا يشوف أي بيانات حتى تعتمده.</p>
+    <p class="cap">أي حساب جديد يبقى بانتظار موافقتك ولا يشوف أي بيانات حتى تعتمده. "صلاحية كاملة" يشوف كل التبويبات، و"مدخل بيانات فقط" يفتح شاشة إدخال التسديد والمشتريات النقدية والمصاريف فقط، ولا يشوف أي حسابات.</p>
     <div id="u-list"></div>
     <div class="msg" id="u-msg"></div>
   </div>
@@ -683,6 +707,7 @@ function showTab(name){
   var tb=$("t-"+name),strip=tb.parentNode;
   strip.scrollLeft+=(tb.getBoundingClientRect().left+tb.offsetWidth/2)-(strip.getBoundingClientRect().left+strip.clientWidth/2);
   if(name==="users"&&sb)renderUsers();
+  if(loaded&&sb&&!merging&&Date.now()-lastMerge>30000&&typeof mergeInbox==="function")mergeInbox();
   render();
 }
 document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){showTab(b.dataset.tab);});});
@@ -1169,6 +1194,7 @@ function enter(user){
       gateMode("out",u.status==="blocked"?"الحساب موقوف":"بانتظار الموافقة",u.status==="blocked"?"تم إيقاف هذا الحساب من المشرف العام.":"تم إنشاء حسابك ("+(user.email||"")+"). يدخل الموقع بعد ما يوافق عليه المشرف العام.");
       showGate();return;
     }
+    if(u.role==="entry"){startLite();return;}
     return sb.from("pharm_data").select("data").eq("id",1).maybeSingle().then(function(d){
       if(d.error){gateMode("out","تعذر تحميل البيانات",d.error.message);showGate();return;}
       var st=d.data?normalize(d.data.data):null;
@@ -1178,7 +1204,80 @@ function enter(user){
       $("gate").hidden=true;$("app").hidden=false;
       period.y=new Date().getFullYear();
       showTab("stats");
+      mergeInbox();
       if(!st&&myRole==="admin")setMsg("b-msg2","القاعدة فاضية: استورد نسخة الحسابات من هذا التبويب",false);
+    });
+  });
+}
+/* ---------- مدخل بيانات (صلاحية محدودة) ---------- */
+var LT_LABEL={supplier_payment:"تسديد مورد",daily_purchase:"مشتريات نقدية",operating_expense:"مصروف تشغيلي",general_expense:"نفقة عامة"};
+var ltSups=[];
+function ltRefresh(){
+  var t=$("lt-type").value,isSup=(t==="supplier_payment"),cash=(t==="daily_purchase");
+  $("lt-sup-wrap").hidden=!(isSup||cash);
+  var cur=$("lt-sup").value;
+  $("lt-sup").innerHTML=ltSups.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>';}).join("")+(cash?'<option value="">مجهز آخر / جهة أخرى</option>':"");
+  if(Array.prototype.some.call($("lt-sup").options,function(o){return o.value===cur;}))$("lt-sup").value=cur;
+  $("lt-party-wrap").hidden=(isSup||(cash&&$("lt-sup").value!==""));
+}
+function ltRows(){
+  var d=new Date();d.setDate(d.getDate()-14);
+  sb.from("pharm_inbox").select("*").eq("user_id",me.id).order("created_at",{ascending:false}).limit(40).then(function(r){
+    if(r.error){$("lt-rows").innerHTML='<tr><td colspan="4" class="empty">'+esc(r.error.message)+'</td></tr>';return;}
+    $("lt-rows").innerHTML=r.data.length?r.data.map(function(x){var e=x.entry;
+      return '<tr><td>'+esc(e.date)+'</td><td>'+esc(LT_LABEL[e.type]||e.type)+'</td><td>'+esc(e.party||"")+'</td><td class="n">'+fmt(Number(e.amount))+'</td></tr>';
+    }).join(""):'<tr><td colspan="4" class="empty">ما أدخلت شي بعد</td></tr>';
+  });
+}
+function startLite(){
+  $("lt-mail").textContent=me.email||"";
+  $("lt-date").value=todayStr();
+  sb.rpc("pharm_supplier_names").then(function(r){
+    ltSups=(r.data||[]).slice().sort(function(a,b){return a.name<b.name?-1:1;});
+    ltRefresh();
+  });
+  ltRefresh();ltRows();
+  $("gate").hidden=true;$("app").hidden=true;$("lite").hidden=false;
+}
+$("lt-type").addEventListener("change",ltRefresh);
+$("lt-sup").addEventListener("change",ltRefresh);
+$("lt-amount").addEventListener("input",function(){var v=Number(this.value);$("lt-hint").textContent=v>0?fmt(v)+" د.ع":"";});
+$("lt-logout").addEventListener("click",function(){doLogout();});
+$("lt-save").addEventListener("click",function(){
+  var t=$("lt-type").value,date=$("lt-date").value,amount=Math.round(Number($("lt-amount").value)),sid=$("lt-sup").value,name="",useSup=(t==="supplier_payment"||(t==="daily_purchase"&&sid!==""));
+  if(!date){setMsg("lt-msg","اختر التاريخ",true);return;}
+  if(!(amount>0)){setMsg("lt-msg","اكتب مبلغ أكبر من صفر",true);return;}
+  if(useSup){var sp=ltSups.filter(function(x){return x.id===sid;})[0];if(!sp){setMsg("lt-msg","اختر المجهز",true);return;}name=sp.name;}
+  else{name=$("lt-party").value.trim();if(!name){setMsg("lt-msg","اكتب الجهة أو البيان",true);return;}}
+  $("lt-save").disabled=true;
+  var entry={id:uid(),date:date,type:t,amount:amount,party:name,note:"",supplierId:useSup?sid:null};
+  sb.from("pharm_inbox").insert({entry:entry}).then(function(r){
+    $("lt-save").disabled=false;
+    if(r.error){setMsg("lt-msg","ما انحفظ: "+r.error.message,true);return;}
+    $("lt-amount").value="";$("lt-hint").textContent="";$("lt-party").value="";
+    setMsg("lt-msg","تم الحفظ",false);ltRows();
+  });
+});
+/* دمج حركات المدخلين بحسابات الصيدلية (للمشرف والصلاحية الكاملة) */
+var lastMerge=0,merging=false;
+function mergeInbox(){
+  if(!sb||!loaded||merging)return;merging=true;lastMerge=Date.now();
+  sb.from("pharm_inbox").select("*").eq("merged",false).order("created_at").then(function(r){
+    if(r.error||!r.data||!r.data.length){merging=false;return;}
+    var have={};state.entries.forEach(function(e){have[e.id]=1;});
+    var added=0;
+    r.data.forEach(function(x){var e=x.entry;
+      if(!e||have[e.id])return;
+      var o={id:String(e.id||x.id),date:e.date,type:e.type,amount:Number(e.amount),party:e.party||"",note:"",supplierId:e.supplierId||null};
+      if(validEntry(o)){state.entries.push(o);have[o.id]=1;added++;}
+    });
+    var ids=r.data.map(function(x){return x.id;});
+    sb.from("pharm_data").upsert({id:1,data:state,updated_at:new Date().toISOString(),updated_by:me.id}).then(function(w){
+      if(w.error){merging=false;syncMsg("فشل الحفظ",true);return;}
+      sb.from("pharm_inbox").update({merged:true}).in("id",ids).then(function(){
+        merging=false;
+        if(added){setMsg("e-msg","أضيفت "+added+" حركة من مدخلي البيانات",false);render();}
+      });
     });
   });
 }
@@ -1187,11 +1286,12 @@ function renderUsers(){
     var box=$("u-list");
     if(r.error){box.textContent=r.error.message;return;}
     box.innerHTML=r.data.map(function(u){
-      var st={pending:"بانتظار الموافقة",approved:"معتمد",blocked:"موقوف"}[u.status];
-      var self=u.user_id===me.id;
+      var st=u.status==="approved"?(u.role==="entry"?"مدخل بيانات":"صلاحية كاملة"):{pending:"بانتظار الموافقة",blocked:"موقوف"}[u.status];
+      var self=u.user_id===me.id,id=u.user_id;
       var acts=self?'<span class="badge">أنت المشرف</span>':
-        (u.status!=="approved"?'<button class="btn sm" data-u="'+u.user_id+'" data-s="approved">موافقة</button>':'')+
-        (u.status!=="blocked"?'<button class="btn danger sm" data-u="'+u.user_id+'" data-s="blocked">إيقاف</button>':'');
+        ((u.status!=="approved"||u.role!=="user")?'<button class="btn sm" data-u="'+id+'" data-s="approved" data-r="user">صلاحية كاملة</button>':'')+
+        ((u.status!=="approved"||u.role!=="entry")?'<button class="btn ghost sm" data-u="'+id+'" data-s="approved" data-r="entry">مدخل بيانات فقط</button>':'')+
+        (u.status!=="blocked"?'<button class="btn danger sm" data-u="'+id+'" data-s="blocked">إيقاف</button>':'');
       return '<div class="urow"><div class="em">'+esc(u.email)+'</div><span class="badge '+u.status+'">'+st+'</span>'+acts+'</div>';
     }).join("")||'<p class="cap">لا يوجد مستخدمون</p>';
   });
@@ -1199,7 +1299,8 @@ function renderUsers(){
 $("u-list").addEventListener("click",function(ev){
   var b=ev.target.closest("button[data-u]");if(!b)return;
   b.disabled=true;
-  sb.from("pharm_users").update({status:b.dataset.s}).eq("user_id",b.dataset.u).then(function(r){
+  var upd={status:b.dataset.s};if(b.dataset.r)upd.role=b.dataset.r;
+  sb.from("pharm_users").update(upd).eq("user_id",b.dataset.u).then(function(r){
     if(r.error)setMsg("u-msg",r.error.message,true);else setMsg("u-msg","تم",false);
     renderUsers();
   });
