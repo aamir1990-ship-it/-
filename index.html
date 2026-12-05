@@ -247,7 +247,7 @@ tbody tr.click{cursor:pointer}
 <section id="tab-profit" hidden>
   <div class="card" style="margin-top:14px">
     <div class="row"><div style="max-width:260px"><label for="p-rate">نسبة الربح من الإيراد اليومي (%)</label><input type="number" id="p-rate" min="0" max="100" step="0.5" inputmode="decimal"></div></div>
-    <p class="note">الأرباح = الإيراد اليومي × النسبة. الفرق = الأرباح − المصاريف التشغيلية. الصافي النهائي = الأرباح + الواردات الأخرى − المصاريف التشغيلية − النفقات العامة. تسديد الموردين ما يدخل، لأن نسبة الربح تحسب على المبيعات.</p>
+    <p class="note">الأرباح = الإيراد اليومي × النسبة. الصافي النهائي = الأرباح + الواردات الأخرى − المصاريف التشغيلية − النفقات العامة. تسديد الموردين ما يدخل، لأن نسبة الربح تحسب على المبيعات.</p>
   </div>
   <h2 id="f-month-title">الشهر</h2>
   <div class="tiles" id="f-month"></div>
@@ -260,7 +260,7 @@ tbody tr.click{cursor:pointer}
   <div class="card"><h3>الصافي النهائي لكل شهر</h3><p class="cap">العمود تحت الخط يعني شهراً خسارته أعلى من ربحه.</p><div id="f-chart-net"></div></div>
   <h2>تفصيل الأشهر</h2>
   <div class="tbl"><table>
-    <thead><tr><th>الشهر</th><th class="n">الإيراد اليومي</th><th class="n" id="f-h-profit">الأرباح</th><th class="n">واردات أخرى</th><th class="n">م. تشغيلية</th><th class="n">الفرق (أرباح − تشغيلية)</th><th class="n">نفقات عامة</th><th class="n">الصافي النهائي</th></tr></thead>
+    <thead><tr><th>الشهر</th><th class="n">الإيراد اليومي</th><th class="n" id="f-h-profit">الأرباح</th><th class="n">واردات أخرى</th><th class="n">م. تشغيلية</th><th class="n">نفقات عامة</th><th class="n">الصافي النهائي</th></tr></thead>
     <tbody id="f-rows"></tbody>
   </table></div>
 </section>
@@ -801,7 +801,6 @@ function sumRows(rs){
 function sgn(v){return v<0?"neg":(v>0?"pos":"");}
 function profitTiles(r){
   return kpi("الأرباح "+state.settings.rate+"%",r.p,[["الإيراد اليومي",fmt(r.rev)]],"s1")+
-    kpi("الفرق (أرباح − تشغيلية)",r.diff,[["المصاريف التشغيلية",fmt(r.op)]],"s3")+
     kpi("الصافي النهائي",r.net,[["النفقات العامة",fmt(r.ge)]],"s4");
 }
 function renderProfit(){
@@ -819,7 +818,7 @@ function renderProfit(){
   var labels=[],tip1=[],tip2=[];
   rows.forEach(function(r,i){
     labels.push(i+1);
-    tip1.push(MONTHS[i]+" "+y+"\nالأرباح "+rate+"%: "+fmt(r.p)+"\nالمصاريف التشغيلية: "+fmt(r.op)+"\nالفرق: "+fmt(r.diff));
+    tip1.push(MONTHS[i]+" "+y+"\nالأرباح "+rate+"%: "+fmt(r.p)+"\nالمصاريف التشغيلية: "+fmt(r.op));
     tip2.push(MONTHS[i]+" "+y+"\nالصافي النهائي: "+fmt(r.net)+"\nتشغيلية: "+fmt(r.op)+"\nعامة: "+fmt(r.ge));
   });
   var any=rows.some(function(r){return r.rev||r.oth||r.op||r.ge;});
@@ -829,10 +828,10 @@ function renderProfit(){
   rows.forEach(function(r,i){
     var has=r.rev||r.oth||r.op||r.ge;
     function c(v,signed){return '<td class="n '+(signed?sgn(v):"")+'">'+(has?fmt(v):"—")+'</td>';}
-    html+='<tr class="click'+((i+1)===m?" sel":"")+'" data-m="'+(i+1)+'"><td>'+esc(MONTHS[i])+'</td>'+c(r.rev)+c(r.p)+c(r.oth)+c(r.op)+c(r.diff,1)+c(r.ge)+c(r.net,1)+'</tr>';
+    html+='<tr class="click'+((i+1)===m?" sel":"")+'" data-m="'+(i+1)+'"><td>'+esc(MONTHS[i])+'</td>'+c(r.rev)+c(r.p)+c(r.oth)+c(r.op)+c(r.ge)+c(r.net,1)+'</tr>';
   });
   function t(v,s){return '<td class="n '+(s?sgn(v):"")+'">'+fmt(v)+'</td>';}
-  html+='<tr class="tot"><td>المجموع السنوي</td>'+t(tot.rev)+t(tot.p)+t(tot.oth)+t(tot.op)+t(tot.diff,1)+t(tot.ge)+t(tot.net,1)+'</tr>';
+  html+='<tr class="tot"><td>المجموع السنوي</td>'+t(tot.rev)+t(tot.p)+t(tot.oth)+t(tot.op)+t(tot.ge)+t(tot.net,1)+'</tr>';
   $("f-rows").innerHTML=html;
 }
 $("f-rows").addEventListener("click",function(ev){
