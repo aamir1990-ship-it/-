@@ -976,7 +976,7 @@ function renderSupplierPanel(){
     var eff=e.type==="supplier_payment"?-e.amount:e.amount;
     if(after)bal+=eff;
     return '<tr><td>'+esc(e.date)+'</td><td>'+esc(TYPES[e.type].label)+(after?"":' <span class="sub">(قبل تاريخ الرصيد، للتقارير فقط)</span>')+'</td><td>'+esc(e.party)+'</td>'+
-      '<td class="n '+(eff<0?"pos":"neg")+'">'+(after?(eff<0?"−":"+")+fmt(Math.abs(eff)):fmt(Math.abs(eff)))+'</td><td class="n">'+(after?fmt(bal):"")+'</td></tr>';
+      '<td class="n '+(eff<0?"pos":"neg")+'">'+(after?(eff<0?"−":"+")+fmt(Math.abs(eff)):fmt(Math.abs(eff)))+'</td><td class="n">'+(after?fmt(bal):"")+'</td><td><button class="btn ghost sm" data-xdel="'+esc(e.id)+'">حذف</button></td></tr>';
   }).join("");
   p.innerHTML='<h3>كشف حساب: '+esc(s.name)+'</h3>'+
     '<div class="row" style="margin-top:10px"><div><label for="x-name">اسم المجهز</label><input type="text" id="x-name" maxlength="80" value="'+esc(s.name)+'" autocomplete="off"></div><button class="btn" id="x-rename">حفظ الاسم</button></div>'+
@@ -985,8 +985,16 @@ function renderSupplierPanel(){
     '<button class="btn" id="x-save">تحديث الرصيد</button><button class="btn ghost" id="x-close">إغلاق</button></div>'+
     '<div class="msg" id="x-msg"></div>'+
     '<p class="note" style="margin-top:0">الدين الحالي = الرصيد بالتاريخ المكتوب + المشتريات الآجلة − التسديدات المسجلة بعد هذا التاريخ.</p>'+
-    '<div class="tbl"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th>البيان</th><th class="n">المبلغ</th><th class="n">الدين بعدها</th></tr></thead><tbody>'+
-    (rows||'<tr><td colspan="5" class="empty">ما في حركات مسجلة لهذا المجهز</td></tr>')+'</tbody></table></div>';
+    '<div class="tbl"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th>البيان</th><th class="n">المبلغ</th><th class="n">الدين بعدها</th><th></th></tr></thead><tbody>'+
+    (rows||'<tr><td colspan="6" class="empty">ما في حركات مسجلة لهذا المجهز</td></tr>')+'</tbody></table></div>';
+  p.onclick=function(ev){
+    var b=ev.target.closest("button[data-xdel]");if(!b)return;
+    var id=b.dataset.xdel,e=state.entries.filter(function(z){return z.id===id;})[0];if(!e)return;
+    ask("حذف "+TYPES[e.type].label+" بمبلغ "+fmt(e.amount)+" د.ع بتاريخ "+e.date+(e.date>s.asOf?"؟ الدين يتحدث تلقائياً.":"؟ هذه الحركة قبل تاريخ الرصيد، فما تغيّر الدين الحالي."),function(){
+      state.entries=state.entries.filter(function(z){return z.id!==id;});save();render();
+      setMsg("x-msg","تم حذف الحركة",false);
+    });
+  };
   $("x-rename").onclick=function(){
     var nn=$("x-name").value.trim().replace(/\s+/g," "),low=nn.toLowerCase();
     if(!nn){setMsg("x-msg","اكتب اسم المجهز",true);return;}
