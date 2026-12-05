@@ -973,7 +973,7 @@ function importText(text){
   try{s=normalize(JSON.parse(text));}catch(e){}
   if(!s){setMsg("b-msg2","النص مو نسخة صحيحة",true);return;}
   ask("الاستيراد يستبدل كل البيانات الحالية ("+s.entries.length+" حركة و"+s.suppliers.length+" مجهز). متأكد؟",function(){
-    state=s;save();period.y=new Date().getFullYear();openSupplier=null;
+    state=s;save();markSeeded();period.y=new Date().getFullYear();openSupplier=null;
     $("b-paste").value="";setMsg("b-msg2","تم الاستيراد: "+s.entries.length+" حركة",false);
     showTab("stats");
   });
@@ -984,13 +984,24 @@ $("b-file").addEventListener("change",function(e){
   var r=new FileReader();r.onload=function(){importText(String(r.result));};r.readAsText(f);e.target.value="";
 });
 $("b-reset").addEventListener("click",function(){
-  ask("مسح كل الحركات والمجهزين؟ ما ترجع إلا من نسخة احتياطية.",function(){state=freshState();save();openSupplier=null;showTab("entry");});
+  ask("مسح كل الحركات والمجهزين؟ ما ترجع إلا من نسخة احتياطية.",function(){state=freshState();save();markSeeded();openSupplier=null;showTab("entry");});
 });
 
 /* ---------- بدء ---------- */
 $("e-date").value=todayStr();$("e-view").value=todayStr();
 try{if(!localStorage.getItem(KEY2))save();}catch(e){}
 showTab("stats");
+
+/* أول تشغيل: إذا ما في بيانات على هذا الجهاز، يحمّل الحسابات المرفقة مع التطبيق (pharmacy-data.json) مرة وحدة فقط */
+var SEEDKEY="pharmacy-seeded-v1";
+function seeded(){try{return !!localStorage.getItem(SEEDKEY);}catch(e){return true;}}
+function markSeeded(){try{localStorage.setItem(SEEDKEY,"1");}catch(e){}}
+if(state.entries.length===0&&!seeded()&&window.fetch){
+  fetch("pharmacy-data.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("none");return r.json();}).then(function(j){
+    var s=normalize(j);
+    if(s&&s.entries.length&&state.entries.length===0){state=s;save();markSeeded();period.y=new Date().getFullYear();showTab(tab);}
+  }).catch(function(){});
+}
 })();
 </script>
 
