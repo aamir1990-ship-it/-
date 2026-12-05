@@ -1478,7 +1478,9 @@ $("g-signup").addEventListener("click",function(){
 });
 if(!window.supabase){gateMode("out","تعذر التحميل","ما انحمّلت مكتبة تسجيل الدخول. تأكد من الاتصال وأعد فتح الصفحة.");}
 else{
-  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  /* بدون دخول تلقائي: الجلسة تبقى بالذاكرة فقط، وكل فتح للصفحة يطلب تسجيل الدخول من جديد */
+  try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("sb-")===0&&k.indexOf("-auth-token")>0)localStorage.removeItem(k);});}catch(e){}
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:true}});
   sb.auth.onAuthStateChange(function(ev){
     if(ev==="PASSWORD_RECOVERY"){gateMode("out","كلمة مرور جديدة","اكتب كلمة المرور الجديدة.");$("g-out").hidden=true;$("g-rec").hidden=false;$("app").hidden=true;$("gate").hidden=false;recovering=true;}
   });
