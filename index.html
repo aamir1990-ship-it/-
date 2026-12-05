@@ -251,7 +251,7 @@ details.more[open]>summary::before{content:"▾ "}
 <nav class="tabs" role="tablist" aria-label="الأقسام">
   <button role="tab" id="t-stats" data-tab="stats">الإحصائيات</button>
   <button role="tab" id="t-profit" data-tab="profit">الأرباح</button>
-  <button role="tab" id="t-debts" data-tab="debts">ديون المجهزين</button>
+  <button role="tab" id="t-debts" data-tab="debts">الموردين</button>
   <button role="tab" id="t-exp" data-tab="exp">المصاريف الشهرية</button>
   <button role="tab" id="t-cbuy" data-tab="cbuy">مشتريات نقدية</button>
   <button role="tab" id="t-entry" data-tab="entry">إدخال يومي</button>
@@ -1159,7 +1159,7 @@ $("e-save").addEventListener("click",function(){
   var warn="";
   if(isSupType(type)){
     var s=state.suppliers.filter(function(x){return x.id===$("e-supplier").value;})[0];
-    if(!s){setMsg("e-msg","أضف مجهز من تبويب ديون المجهزين أول",true);return;}
+    if(!s){setMsg("e-msg","أضف مورد من تبويب الموردين أول",true);return;}
     entry.supplierId=s.id;entry.party=s.name;
     if(date<=s.asOf)warn=" (التاريخ قبل تاريخ رصيد المجهز، ما يغيّر الدين الحالي)";
   }else entry.party=$("e-party").value.trim();
