@@ -1122,7 +1122,8 @@ $("g-tpl").addEventListener("change",function(ev){
 });
 $("g-tpl").addEventListener("click",function(ev){
   var b=ev.target.closest("button[data-tpl-del]");if(!b)return;
-  state.settings.template.splice(+b.dataset.tplDel,1);save();renderExp();
+  var i=+b.dataset.tplDel,r=state.settings.template[i];if(!r)return;
+  ask("حذف البند \""+r.name+"\" من قالب المصاريف الشهرية؟",function(){state.settings.template.splice(i,1);save();renderExp();});
 });
 $("g-tpl-add").addEventListener("click",function(){
   var name=$("g-tpl-name").value.trim(),amt=Math.round(Number($("g-tpl-amount").value));
