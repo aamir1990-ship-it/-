@@ -149,14 +149,40 @@ tbody tr.click{cursor:pointer}
 .modal .acts{display:flex;gap:8px;margin-top:16px}
 .tip{position:fixed;z-index:60;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:12.5px;line-height:1.5;white-space:pre-line;max-width:240px;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.14)}
 @media (prefers-reduced-motion:no-preference){.tile,.card{transition:border-color .15s}}
-</style>
 
+.gate{max-width:380px;margin:8vh auto 0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px 22px}
+.gate h2{margin:0 0 4px;font-size:19px;font-weight:600}
+.gate p{margin:0 0 16px;color:var(--muted);font-size:13.5px}
+.gate .f{margin-bottom:12px}
+.gate .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.gate .acts .btn{flex:1 1 120px}
+.who{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);min-width:0}
+.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px;direction:ltr}
+.urow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.urow:first-child{border-top:0}
+.urow .em{flex:1 1 200px;min-width:0;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.badge{font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.badge.approved{color:var(--good);border-color:var(--good)} .badge.blocked{color:var(--bad);border-color:var(--bad)} .badge.pending{color:var(--warn-ink);border-color:var(--warn-ink)}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body>
-<div class="wrap">
+<div class="gate" id="gate">
+  <h2 id="g-title">تسجيل الدخول</h2>
+  <p id="g-sub">الدخول للحسابات المسجلة والمعتمدة من المشرف العام فقط.</p>
+  <form id="g-form">
+    <div class="f" id="g-mailbox"><label for="g-mail">البريد الإلكتروني</label><input type="email" id="g-mail" autocomplete="username" dir="ltr" required></div>
+    <div class="f" id="g-passbox"><label for="g-pass">كلمة المرور</label><input type="password" id="g-pass" autocomplete="current-password" dir="ltr" minlength="6" required></div>
+    <div class="acts" id="g-acts"><button class="btn" type="submit" id="g-login">دخول</button><button class="btn ghost" type="button" id="g-signup">إنشاء حساب</button></div>
+  </form>
+  <div class="acts" id="g-out" hidden><button class="btn ghost" type="button" id="g-logout">تسجيل الخروج</button></div>
+  <div class="msg" id="g-msg" role="status"></div>
+</div>
+<div class="wrap" id="app" hidden>
 <div class="top">
   <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="1" width="36" height="36" rx="11" fill="var(--accent-soft)"/><g transform="rotate(-40 19 19)"><rect x="8" y="14" width="22" height="10" rx="5" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M19 14v10" stroke="var(--accent)" stroke-width="2"/><rect x="9.6" y="15.6" width="9.4" height="6.8" rx="3.4" fill="var(--accent)" opacity=".28"/></g></svg>
   <div><h1>حسابات الصيدلية</h1><p>الإيراد والمصاريف والديون في مكان واحد</p></div>
+  <div class="who"><span id="who-mail"></span><span id="sync"></span><button class="btn ghost sm" id="logout" type="button">خروج</button></div>
 </div>
 
 <nav class="tabs" role="tablist" aria-label="الأقسام">
@@ -166,6 +192,7 @@ tbody tr.click{cursor:pointer}
   <button role="tab" id="t-exp" data-tab="exp">المصاريف الشهرية</button>
   <button role="tab" id="t-entry" data-tab="entry">إدخال يومي</button>
   <button role="tab" id="t-backup" data-tab="backup">النسخ الاحتياطي</button>
+  <button role="tab" id="t-users" data-tab="users" hidden>المستخدمون</button>
 </nav>
 
 <div class="period" id="period">
@@ -332,6 +359,14 @@ tbody tr.click{cursor:pointer}
     <button class="btn danger" id="b-reset">مسح كل شي</button>
   </div>
 </section>
+<section id="tab-users" hidden>
+  <div class="card">
+    <h3>المستخدمون</h3>
+    <p class="cap">أي حساب جديد يبقى بانتظار موافقتك ولا يشوف أي بيانات حتى تعتمده.</p>
+    <div id="u-list"></div>
+    <div class="msg" id="u-msg"></div>
+  </div>
+</section>
 </div>
 
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-text">
@@ -399,16 +434,30 @@ function normalize(s){
   }
   return null;
 }
-function load(){
+function loadLocalUnused(){
   try{var r=localStorage.getItem(KEY2);if(r){var s=normalize(JSON.parse(r));if(s)return s;}}catch(e){}
   try{var o=localStorage.getItem(KEY1);if(o){var m=normalize(JSON.parse(o));if(m)return m;}}catch(e){}
   return freshState();
 }
-var state=load();
+var state=freshState();var loaded=false,sb=null,me=null,myRole="user";
+var saveTimer=null,saving=false,dirty=false;
+function syncMsg(t,err){var el=$("sync");if(el){el.textContent=t;el.style.color=err?"var(--bad)":"";}}
 function save(){
-  try{localStorage.setItem(KEY2,JSON.stringify(state));return true;}
-  catch(e){setMsg("e-msg","المتصفح ما يسمح بالحفظ. سوّ نسخة احتياطية من تبويب النسخ الاحتياطي.",true);return false;}
+  if(!loaded||!sb)return false;
+  dirty=true;syncMsg("جاري الحفظ...");
+  clearTimeout(saveTimer);saveTimer=setTimeout(flush,500);return true;
 }
+function flush(){
+  if(saving){saveTimer=setTimeout(flush,400);return;}
+  if(!dirty)return;dirty=false;saving=true;
+  sb.from("pharm_data").upsert({id:1,data:state,updated_at:new Date().toISOString(),updated_by:me.id}).then(function(r){
+    saving=false;
+    if(r.error){dirty=true;syncMsg("فشل الحفظ",true);setMsg("e-msg","فشل الحفظ بالسيرفر: "+r.error.message,true);}
+    else if(dirty){flush();}
+    else{syncMsg("محفوظ");setTimeout(function(){if(!dirty)syncMsg("");},2000);}
+  });
+}
+window.addEventListener("beforeunload",function(){if(dirty)flush();});
 function setMsg(id,text,err){
   var el=$(id);el.textContent=text;el.className="msg "+(err?"err":"ok");
   if(!err)setTimeout(function(){if(el.textContent===text)el.textContent="";},3000);
@@ -583,7 +632,7 @@ function kpi(label,value,rows,color){
 var tab="stats";
 function showTab(name){
   tab=name;
-  ["stats","profit","debts","exp","entry","backup"].forEach(function(t){
+  ["stats","profit","debts","exp","entry","backup","users"].forEach(function(t){
     $("tab-"+t).hidden=(t!==name);
     $("t-"+t).setAttribute("aria-selected",t===name?"true":"false");
   });
@@ -592,6 +641,7 @@ function showTab(name){
   $("empty-banner").hidden=state.entries.length>0||!hasPeriod;
   var tb=$("t-"+name),strip=tb.parentNode;
   strip.scrollLeft+=(tb.getBoundingClientRect().left+tb.offsetWidth/2)-(strip.getBoundingClientRect().left+strip.clientWidth/2);
+  if(name==="users"&&sb)renderUsers();
   render();
 }
 document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){showTab(b.dataset.tab);});});
@@ -989,18 +1039,98 @@ $("b-reset").addEventListener("click",function(){
 
 /* ---------- بدء ---------- */
 $("e-date").value=todayStr();$("e-view").value=todayStr();
-try{if(!localStorage.getItem(KEY2))save();}catch(e){}
-showTab("stats");
 
-/* أول تشغيل: إذا ما في بيانات على هذا الجهاز، يحمّل الحسابات المرفقة مع التطبيق (pharmacy-data.json) مرة وحدة فقط */
-var SEEDKEY="pharmacy-seeded-v1";
-function seeded(){try{return !!localStorage.getItem(SEEDKEY);}catch(e){return true;}}
-function markSeeded(){try{localStorage.setItem(SEEDKEY,"1");}catch(e){}}
-if(state.entries.length===0&&!seeded()&&window.fetch){
-  fetch("pharmacy-data.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("none");return r.json();}).then(function(j){
-    var s=normalize(j);
-    if(s&&s.entries.length&&state.entries.length===0){state=s;save();markSeeded();period.y=new Date().getFullYear();showTab(tab);}
-  }).catch(function(){});
+function markSeeded(){}
+/* ---------- تسجيل الدخول والصلاحيات ---------- */
+var SB_URL="https://oedubefoirbairhwrcpx.supabase.co",SB_KEY="sb_publishable_YON2Xzgl4k96GEz41botDw_Ee6G6xH1";
+function gmsg(t,err){var el=$("g-msg");el.textContent=t||"";el.className="msg "+(err?"err":"ok");}
+function gateMode(mode,title,sub){
+  $("g-title").textContent=title;$("g-sub").textContent=sub;
+  var form=(mode==="login");
+  $("g-form").hidden=!form;$("g-out").hidden=form;
+}
+function showGate(){$("app").hidden=true;$("gate").hidden=false;}
+function arErr(m){
+  m=String(m||"");
+  if(/Invalid login/i.test(m))return "البريد أو كلمة المرور غير صحيحة";
+  if(/already registered/i.test(m))return "هذا البريد مسجل مسبقاً، استخدم تسجيل الدخول";
+  if(/Email not confirmed/i.test(m))return "لازم تأكد بريدك من الرسالة المرسلة لك أولاً";
+  if(/at least 6/i.test(m))return "كلمة المرور لازم تكون 6 أحرف على الأقل";
+  if(/rate limit/i.test(m))return "محاولات كثيرة، حاول بعد شوي";
+  return m||"صار خطأ";
+}
+function enter(user){
+  me=user;
+  sb.from("pharm_users").select("*").eq("user_id",user.id).maybeSingle().then(function(r){
+    if(r.error){gateMode("out","تعذر التحقق","ما قدرنا نتحقق من حسابك: "+r.error.message);return;}
+    if(!r.data){
+      return sb.from("pharm_users").insert({user_id:user.id,email:user.email||"",role:"user",status:"pending"}).then(function(){enter(user);});
+    }
+    var u=r.data;myRole=u.role;
+    if(u.status!=="approved"){
+      gateMode("out",u.status==="blocked"?"الحساب موقوف":"بانتظار الموافقة",u.status==="blocked"?"تم إيقاف هذا الحساب من المشرف العام.":"تم إنشاء حسابك ("+(user.email||"")+"). يدخل الموقع بعد ما يوافق عليه المشرف العام.");
+      showGate();return;
+    }
+    return sb.from("pharm_data").select("data").eq("id",1).maybeSingle().then(function(d){
+      if(d.error){gateMode("out","تعذر تحميل البيانات",d.error.message);showGate();return;}
+      var st=d.data?normalize(d.data.data):null;
+      state=st||freshState();loaded=true;
+      $("who-mail").textContent=user.email||"";
+      $("t-users").hidden=(myRole!=="admin");
+      $("gate").hidden=true;$("app").hidden=false;
+      period.y=new Date().getFullYear();
+      showTab("stats");
+      if(!st&&myRole==="admin")setMsg("b-msg2","القاعدة فاضية: استورد نسخة الحسابات من هذا التبويب",false);
+    });
+  });
+}
+function renderUsers(){
+  sb.from("pharm_users").select("*").order("created_at",{ascending:false}).then(function(r){
+    var box=$("u-list");
+    if(r.error){box.textContent=r.error.message;return;}
+    box.innerHTML=r.data.map(function(u){
+      var st={pending:"بانتظار الموافقة",approved:"معتمد",blocked:"موقوف"}[u.status];
+      var self=u.user_id===me.id;
+      var acts=self?'<span class="badge">أنت المشرف</span>':
+        (u.status!=="approved"?'<button class="btn sm" data-u="'+u.user_id+'" data-s="approved">موافقة</button>':'')+
+        (u.status!=="blocked"?'<button class="btn danger sm" data-u="'+u.user_id+'" data-s="blocked">إيقاف</button>':'');
+      return '<div class="urow"><div class="em">'+esc(u.email)+'</div><span class="badge '+u.status+'">'+st+'</span>'+acts+'</div>';
+    }).join("")||'<p class="cap">لا يوجد مستخدمون</p>';
+  });
+}
+$("u-list").addEventListener("click",function(ev){
+  var b=ev.target.closest("button[data-u]");if(!b)return;
+  b.disabled=true;
+  sb.from("pharm_users").update({status:b.dataset.s}).eq("user_id",b.dataset.u).then(function(r){
+    if(r.error)setMsg("u-msg",r.error.message,true);else setMsg("u-msg","تم",false);
+    renderUsers();
+  });
+});
+function doLogout(){sb.auth.signOut().then(function(){location.reload();});}
+$("logout").addEventListener("click",doLogout);
+$("g-logout").addEventListener("click",doLogout);
+$("g-form").addEventListener("submit",function(ev){
+  ev.preventDefault();gmsg("");
+  sb.auth.signInWithPassword({email:$("g-mail").value.trim(),password:$("g-pass").value}).then(function(r){
+    if(r.error){gmsg(arErr(r.error.message),true);return;}
+    enter(r.data.user);
+  });
+});
+$("g-signup").addEventListener("click",function(){
+  gmsg("");var e=$("g-mail").value.trim(),p=$("g-pass").value;
+  if(!e||p.length<6){gmsg("اكتب البريد وكلمة مرور 6 أحرف على الأقل",true);return;}
+  sb.auth.signUp({email:e,password:p}).then(function(r){
+    if(r.error){gmsg(arErr(r.error.message),true);return;}
+    if(r.data.session){enter(r.data.user);}
+    else gmsg("تم إنشاء الحساب. إذا وصلتك رسالة تأكيد على البريد أكدها، ثم سجل الدخول. الدخول يحتاج موافقة المشرف العام.",false);
+  });
+});
+if(!window.supabase){gateMode("out","تعذر التحميل","ما انحمّلت مكتبة تسجيل الدخول. تأكد من الاتصال وأعد فتح الصفحة.");}
+else{
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  sb.auth.getSession().then(function(r){
+    if(r.data&&r.data.session)enter(r.data.session.user);
+  });
 }
 })();
 </script>
