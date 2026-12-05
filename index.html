@@ -222,6 +222,7 @@ details.more[open]>summary::before{content:"▾ "}
     <div class="grid2">
       <div><label for="lt-type">نوع الحركة</label><select id="lt-type">
         <option value="supplier_payment">تسديد مورد (آجل)</option>
+        <option value="supplier_purchase">مشتريات مؤجلة من مورد (تزيد الدين)</option>
         <option value="daily_purchase">مشتريات نقدية</option>
         <option value="operating_expense">مصروف تشغيلي (فرعي)</option>
         <option value="general_expense">نفقة عامة (مصاريف أخرى)</option></select></div>
@@ -234,7 +235,7 @@ details.more[open]>summary::before{content:"▾ "}
   </div>
   <h2>آخر ما أدخلته</h2>
   <div class="tbl"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الجهة</th><th class="n">المبلغ</th></tr></thead><tbody id="lt-rows"></tbody></table></div>
-  <p class="note">الحركات تنضاف لحسابات الصيدلية بعد ما يفتح الموقع مشرف أو مستخدم كامل الصلاحية. للتصحيح أو الحذف راجع المشرف.</p>
+  <p class="note">المشتريات المؤجلة تزيد دين المجهز عند إضافتها للحسابات. الحركات تنضاف لحسابات الصيدلية بعد ما يفتح الموقع مشرف أو مستخدم كامل الصلاحية. للتصحيح أو الحذف راجع المشرف.</p>
 </div>
 <div class="wrap" id="app" hidden>
 <div class="top">
@@ -1262,10 +1263,10 @@ function enter(user){
   });
 }
 /* ---------- مدخل بيانات (صلاحية محدودة) ---------- */
-var LT_LABEL={supplier_payment:"تسديد مورد",daily_purchase:"مشتريات نقدية",operating_expense:"مصروف تشغيلي",general_expense:"نفقة عامة"};
+var LT_LABEL={supplier_payment:"تسديد مورد",supplier_purchase:"مشتريات مؤجلة",daily_purchase:"مشتريات نقدية",operating_expense:"مصروف تشغيلي",general_expense:"نفقة عامة"};
 var ltSups=[];
 function ltRefresh(){
-  var t=$("lt-type").value,isSup=(t==="supplier_payment"),cash=(t==="daily_purchase");
+  var t=$("lt-type").value,isSup=(t==="supplier_payment"||t==="supplier_purchase"),cash=(t==="daily_purchase");
   $("lt-sup-wrap").hidden=!(isSup||cash);
   var cur=$("lt-sup").value;
   $("lt-sup").innerHTML=ltSups.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>';}).join("")+(cash?'<option value="">مجهز آخر / جهة أخرى</option>':"");
@@ -1296,7 +1297,7 @@ $("lt-sup").addEventListener("change",ltRefresh);
 $("lt-amount").addEventListener("input",function(){var v=Number(this.value);$("lt-hint").textContent=v>0?fmt(v)+" د.ع":"";});
 $("lt-logout").addEventListener("click",function(){doLogout();});
 $("lt-save").addEventListener("click",function(){
-  var t=$("lt-type").value,date=$("lt-date").value,amount=Math.round(Number($("lt-amount").value)),sid=$("lt-sup").value,name="",useSup=(t==="supplier_payment"||(t==="daily_purchase"&&sid!==""));
+  var t=$("lt-type").value,date=$("lt-date").value,amount=Math.round(Number($("lt-amount").value)),sid=$("lt-sup").value,name="",useSup=(t==="supplier_payment"||t==="supplier_purchase"||(t==="daily_purchase"&&sid!==""));
   if(!date){setMsg("lt-msg","اختر التاريخ",true);return;}
   if(!(amount>0)){setMsg("lt-msg","اكتب مبلغ أكبر من صفر",true);return;}
   if(useSup){var sp=ltSups.filter(function(x){return x.id===sid;})[0];if(!sp){setMsg("lt-msg","اختر المجهز",true);return;}name=sp.name;}
