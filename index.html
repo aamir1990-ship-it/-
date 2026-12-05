@@ -173,9 +173,13 @@ tbody tr.click{cursor:pointer}
   <form id="g-form">
     <div class="f" id="g-mailbox"><label for="g-mail">البريد الإلكتروني</label><input type="email" id="g-mail" autocomplete="username" dir="ltr" required></div>
     <div class="f" id="g-passbox"><label for="g-pass">كلمة المرور</label><input type="password" id="g-pass" autocomplete="current-password" dir="ltr" minlength="6" required></div>
-    <div class="acts" id="g-acts"><button class="btn" type="submit" id="g-login">دخول</button><button class="btn ghost" type="button" id="g-signup">إنشاء حساب</button></div>
+    <div class="acts" id="g-acts"><button class="btn" type="submit" id="g-login">دخول</button><button class="btn ghost" type="button" id="g-signup">إنشاء حساب</button><button class="btn ghost" type="button" id="g-forgot">نسيت كلمة المرور؟ إعادة تعيين</button></div>
   </form>
   <div class="acts" id="g-out" hidden><button class="btn ghost" type="button" id="g-logout">تسجيل الخروج</button></div>
+  <form id="g-rec" hidden>
+    <div class="f"><label for="g-newpass">كلمة المرور الجديدة</label><input type="password" id="g-newpass" autocomplete="new-password" dir="ltr" minlength="6" required></div>
+    <div class="acts"><button class="btn" type="submit">حفظ كلمة المرور</button></div>
+  </form>
   <div class="msg" id="g-msg" role="status"></div>
 </div>
 <div class="wrap" id="app" hidden>
@@ -1042,6 +1046,7 @@ $("e-date").value=todayStr();$("e-view").value=todayStr();
 
 function markSeeded(){}
 /* ---------- تسجيل الدخول والصلاحيات ---------- */
+var recovering=false;
 var SB_URL="https://oedubefoirbairhwrcpx.supabase.co",SB_KEY="sb_publishable_YON2Xzgl4k96GEz41botDw_Ee6G6xH1";
 function gmsg(t,err){var el=$("g-msg");el.textContent=t||"";el.className="msg "+(err?"err":"ok");}
 function gateMode(mode,title,sub){
@@ -1106,6 +1111,21 @@ $("u-list").addEventListener("click",function(ev){
     renderUsers();
   });
 });
+$("g-forgot").addEventListener("click",function(){
+  gmsg("");var e=$("g-mail").value.trim();
+  if(!e){gmsg("اكتب بريدك أولاً ثم اضغط إعادة التعيين",true);return;}
+  sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname}).then(function(r){
+    if(r.error)gmsg(arErr(r.error.message),true);
+    else gmsg("إذا البريد مسجل، راح يوصلك رابط إعادة تعيين كلمة المرور (شوف الوارد وبريد الإزعاج).",false);
+  });
+});
+$("g-rec").addEventListener("submit",function(ev){
+  ev.preventDefault();gmsg("");
+  sb.auth.updateUser({password:$("g-newpass").value}).then(function(r){
+    if(r.error){gmsg(arErr(r.error.message),true);return;}
+    $("g-rec").hidden=true;history.replaceState(null,"",location.pathname);enter(r.data.user);
+  });
+});
 function doLogout(){sb.auth.signOut().then(function(){location.reload();});}
 $("logout").addEventListener("click",doLogout);
 $("g-logout").addEventListener("click",doLogout);
@@ -1128,7 +1148,11 @@ $("g-signup").addEventListener("click",function(){
 if(!window.supabase){gateMode("out","تعذر التحميل","ما انحمّلت مكتبة تسجيل الدخول. تأكد من الاتصال وأعد فتح الصفحة.");}
 else{
   sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  sb.auth.onAuthStateChange(function(ev){
+    if(ev==="PASSWORD_RECOVERY"){gateMode("out","كلمة مرور جديدة","اكتب كلمة المرور الجديدة.");$("g-out").hidden=true;$("g-rec").hidden=false;$("app").hidden=true;$("gate").hidden=false;recovering=true;}
+  });
   sb.auth.getSession().then(function(r){
+    if(recovering)return;
     if(r.data&&r.data.session)enter(r.data.session.user);
   });
 }
