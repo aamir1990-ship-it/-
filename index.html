@@ -180,6 +180,13 @@ tbody tr.click{cursor:pointer}
 .ad .chg{display:block;color:var(--muted);font-size:14px}
 .ad .chg b{color:var(--ink);font-weight:500}
 .ad .old{text-decoration:line-through;opacity:.75}
+.crow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.crow:first-child{border-top:0;padding-top:0}
+.crow .cl{flex:1;min-width:0}
+.crow .cv{text-align:left;direction:ltr;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;justify-content:flex-start}
+.crow .cv b{font-weight:600;margin-inline-end:6px}
+.crow .cv small{display:block;flex-basis:100%;color:var(--muted);font-size:13px}
+.crow.tot{font-weight:600}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 .nw{white-space:nowrap;direction:ltr;unicode-bidi:isolate}
 .tag.add{color:var(--good)} .tag.edit{color:var(--warn-ink)} .tag.del{color:var(--bad)}
@@ -258,6 +265,7 @@ details.more[open]>summary::before{content:"▾ "}
   <button role="tab" id="t-cbuy" data-tab="cbuy">مشتريات نقدية</button>
   <button role="tab" id="t-entry" data-tab="entry">إدخال يومي</button>
   <button role="tab" id="t-backup" data-tab="backup">النسخ الاحتياطي</button>
+  <button role="tab" id="t-weekly" data-tab="weekly" hidden>التقرير الأسبوعي</button>
   <button role="tab" id="t-audit" data-tab="audit" hidden>سجل الحركات</button>
   <button role="tab" id="t-users" data-tab="users" hidden>المستخدمون</button>
 </nav>
@@ -463,6 +471,20 @@ details.more[open]>summary::before{content:"▾ "}
     <h3>مسح كل البيانات</h3>
     <p class="cap">تمسح كل الحركات والمجهزين من هذا الجهاز.</p>
     <button class="btn danger" id="b-reset">مسح كل شي</button>
+  </div>
+</section>
+<section id="tab-weekly" hidden>
+  <h2 id="w-title" style="margin-top:14px">تقرير الأسبوع</h2>
+  <div class="chips" id="w-chips"></div>
+  <div class="card"><h3>الإيراد اليومي خلال الأسبوع</h3><p class="cap">كل عمود يوم. المحور بملايين الدنانير.</p><div id="w-daily"></div></div>
+  <div class="card"><h3>مقارنة بالأسبوع السابق</h3><div id="w-cmp"></div></div>
+  <div class="card"><h3>أكثر الموردين حركة</h3><p class="cap">تسديد ومشتريات آجلة ونقدية خلال الأسبوع.</p><div id="w-top"></div></div>
+  <div class="card">
+    <h3>إرسال التقرير بالبريد</h3>
+    <p class="cap">يُرسل تلقائياً كل يوم سبت الساعة 8 صباحاً بتوقيت بغداد، للحسابات المفعّل لها الاستلام من تبويب "المستخدمون".</p>
+    <div id="w-rec" class="sub" style="margin-bottom:10px"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="w-test" type="button">أرسل لي نسخة تجريبية</button><button class="btn" id="w-send" type="button">إرسال الآن للمستلمين</button></div>
+    <div class="msg" id="w-msg"></div>
   </div>
 </section>
 <section id="tab-audit" hidden>
@@ -753,7 +775,7 @@ function kpi(label,value,rows,color){
 var tab="stats";
 function showTab(name){
   tab=name;
-  ["stats","profit","debts","exp","cbuy","entry","backup","audit","users"].forEach(function(t){
+  ["stats","profit","debts","exp","cbuy","entry","backup","weekly","audit","users"].forEach(function(t){
     $("tab-"+t).hidden=(t!==name);
     $("t-"+t).setAttribute("aria-selected",t===name?"true":"false");
   });
@@ -764,6 +786,7 @@ function showTab(name){
   strip.scrollLeft+=(tb.getBoundingClientRect().left+tb.offsetWidth/2)-(strip.getBoundingClientRect().left+strip.clientWidth/2);
   if(name==="users"&&sb)renderUsers();
   if(name==="audit"&&sb){auditPage=0;loadAudit();}
+  if(name==="weekly"&&sb)loadWeekly();
   if(loaded&&sb&&!merging&&Date.now()-lastMerge>30000&&typeof mergeInbox==="function")mergeInbox();
   render();
 }
@@ -1296,7 +1319,7 @@ function enter(user){
       var st=d.data?normalize(d.data.data):null;
       state=st||freshState();loaded=true;
       $("who-mail").textContent=user.email||"";
-      $("t-users").hidden=(myRole!=="admin");$("t-audit").hidden=(myRole!=="admin");
+      $("t-users").hidden=(myRole!=="admin");$("t-audit").hidden=(myRole!=="admin");$("t-weekly").hidden=(myRole!=="admin");
       $("gate").hidden=true;$("app").hidden=false;
       period.y=new Date().getFullYear();
       showTab("stats");
@@ -1410,6 +1433,52 @@ function mergeInbox(){
     });
   });
 }
+/* ---------- التقرير الأسبوعي ---------- */
+function wLabel(iso){var p=String(iso).slice(0,10).split("-");return Number(p[2])+" "+MONTHS[Number(p[1])-1];}
+function wChg(cur,prev,goodUp){
+  if(!prev)return cur?'<span class="sub">جديد</span>':'<span class="sub">—</span>';
+  var pc=(cur-prev)/prev*100,up=pc>=0,good=(up===goodUp);
+  return '<span style="color:'+(Math.abs(pc)<0.05?"var(--muted)":good?"var(--good)":"var(--bad)")+'">'+(up?"▲":"▼")+" "+Math.abs(pc).toFixed(1)+'%</span>';
+}
+function loadWeekly(){
+  sb.rpc("pharm_weekly_preview").then(function(r){
+    if(r.error||!r.data){setMsg("w-msg",r.error?r.error.message:"ما في بيانات",true);return;}
+    var d=r.data,c=d.cur||{},p=d.prev||{};
+    var rev=c.daily_sales||0,prev=p.daily_sales||0;
+    var out=(c.supplier_payment||0)+(c.operating_expense||0)+(c.general_expense||0),pout=(p.supplier_payment||0)+(p.operating_expense||0)+(p.general_expense||0);
+    $("w-title").innerHTML='الأسبوع <small>'+esc(wLabel(d.from))+' إلى '+esc(wLabel(d.to))+'</small>';
+    function chip(l,v,col){return '<span class="chip"><i class="dot bg-'+col+'"></i>'+esc(l)+' <b>'+fmt(v)+'</b><small>د.ع</small></span>';}
+    $("w-chips").innerHTML=chip("الإيراد",rev,"s1")+chip("الصرف",out,"s2")+chip("الأرباح "+d.rate+"%",rev*d.rate/100,"s3");
+    var labels=[],vals=[],tips=[];
+    (d.daily||[]).forEach(function(x){labels.push(Number(x.date.slice(8,10)));vals.push(x.rev);tips.push(wLabel(x.date)+"\nالإيراد: "+fmt(x.rev)+" د.ع");});
+    $("w-daily").innerHTML=vals.some(function(v){return v>0;})?columnsSVG({labels:labels,series:[{vals:vals,f:"f1"}],tips:tips,tickEvery:1,aria:"الإيراد اليومي خلال الأسبوع"}):'<div class="empty">ما في إيراد مسجل بهذا الأسبوع</div>';
+    var rows=[["الإيراد اليومي",rev,prev,true],["الأرباح ("+d.rate+"%)",rev*d.rate/100,prev*d.rate/100,true],["إجمالي الصرف",out,pout,false],["تسديد الموردين",c.supplier_payment||0,p.supplier_payment||0,false],["المصاريف التشغيلية",c.operating_expense||0,p.operating_expense||0,false],["النفقات العامة",c.general_expense||0,p.general_expense||0,false],["مشتريات نقدية",c.daily_purchase||0,p.daily_purchase||0,false],["مشتريات آجلة",c.supplier_purchase||0,p.supplier_purchase||0,false]];
+    $("w-cmp").innerHTML=rows.map(function(x){return '<div class="crow"><span class="cl">'+x[0]+'</span><span class="cv"><b>'+fmt(x[1])+'</b> '+wChg(x[1],x[2],x[3])+'<small>السابق: '+fmt(x[2])+'</small></span></div>';}).join("")+'<div class="crow tot"><span class="cl">إجمالي ديون الموردين الحالية</span><span class="cv"><b>'+fmt(d.debt)+'</b></span></div>';
+    $("w-top").innerHTML=rankBars((d.top||[]).map(function(t){return {name:t.name,value:t.paid+t.credit+t.cash,extra:[t.paid?"تسديد "+fmt(t.paid):"",t.credit?"آجل "+fmt(t.credit):"",t.cash?"نقدي "+fmt(t.cash):""].filter(Boolean).join(" · ")};}),"s3");
+  });
+  sb.from("pharm_users").select("email").eq("weekly_report",true).eq("status","approved").then(function(r){
+    var em=(r.data||[]).map(function(x){return x.email;});
+    $("w-rec").innerHTML=em.length?'المستلمون ('+em.length+'): <span style="direction:ltr;unicode-bidi:embed">'+em.map(esc).join("، ")+'</span>':'ما في حسابات مفعّل لها الاستلام بعد. فعّلها من تبويب "المستخدمون".';
+  });
+}
+function wSend(to){
+  setMsg("w-msg","جاري الإرسال...",false);
+  $("w-test").disabled=$("w-send").disabled=true;
+  sb.functions.invoke("weekly-report",{body:to?{to:to}:{}}).then(function(r){
+    $("w-test").disabled=$("w-send").disabled=false;
+    if(r.error){
+      var f=r.error.context&&r.error.context.json?r.error.context.json():Promise.resolve({});
+      f.catch(function(){return {};}).then(function(j){
+        setMsg("w-msg",j.error==="not_configured"?"مفتاح خدمة البريد (BREVO_API_KEY) غير مضبوط بعد في Supabase":"فشل الإرسال"+(j.error?": "+j.error:""),true);
+      });
+      return;
+    }
+    var d=r.data||{};
+    setMsg("w-msg",d.sent?("تم إرسال التقرير إلى "+d.sent+" حساب"+((d.failed&&d.failed.length)?" وفشل "+d.failed.length:"")):(d.note==="no_recipients"?"ما في مستلمين مفعّلين":"ما انرسل شي"),!d.sent||(d.failed&&d.failed.length>0));
+  });
+}
+$("w-test").addEventListener("click",function(){wSend("me");});
+$("w-send").addEventListener("click",function(){ask("إرسال تقرير الأسبوع الآن إلى كل الحسابات المفعّل لها الاستلام؟",function(){wSend(null);});});
 /* ---------- سجل الحركات (للمشرف) ---------- */
 var auditRows=[],auditLoaded=false,auditPage=0,AUDIT_PER=5;
 var TYPE_AR={daily_sales:"إيراد يومي",other_income:"إيراد آخر",supplier_payment:"تسديد مورد",supplier_purchase:"مشتريات آجلة",daily_purchase:"مشتريات نقدية",operating_expense:"مصروف تشغيلي",general_expense:"نفقة عامة"};
@@ -1502,11 +1571,14 @@ function renderUsers(){
         ((u.status!=="approved"||u.role!=="user")?'<button class="btn sm" data-u="'+id+'" data-s="approved" data-r="user">صلاحية كاملة</button>':'')+
         ((u.status!=="approved"||u.role!=="entry")?'<button class="btn ghost sm" data-u="'+id+'" data-s="approved" data-r="entry">مدخل بيانات فقط</button>':'')+
         (u.status!=="blocked"?'<button class="btn danger sm" data-u="'+id+'" data-s="blocked">إيقاف</button>':'');
+      if(u.status==="approved")acts+='<button class="btn ghost sm" data-w="'+id+'" data-on="'+(u.weekly_report?"0":"1")+'">التقرير الأسبوعي: '+(u.weekly_report?"مفعّل ✓":"غير مفعّل")+'</button>';
       return '<div class="urow"><div class="em">'+esc(u.email)+'</div><span class="badge '+u.status+'">'+st+'</span>'+acts+'</div>';
     }).join("")||'<p class="cap">لا يوجد مستخدمون</p>';
   });
 }
 $("u-list").addEventListener("click",function(ev){
+  var wb=ev.target.closest("button[data-w]");
+  if(wb){wb.disabled=true;sb.rpc("pharm_set_weekly",{target:wb.dataset.w,enabled:wb.dataset.on==="1"}).then(function(r){if(r.error)setMsg("u-msg",r.error.message,true);else setMsg("u-msg",wb.dataset.on==="1"?"فُعّل استلام التقرير الأسبوعي":"أُوقف استلام التقرير الأسبوعي",false);renderUsers();});return;}
   var b=ev.target.closest("button[data-u]");if(!b)return;
   b.disabled=true;
   var upd={status:b.dataset.s};if(b.dataset.r)upd.role=b.dataset.r;
