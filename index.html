@@ -18,7 +18,7 @@
 :root{
   --bg:#f3f5f7; --surface:#ffffff; --ink:#1f2a33; --muted:#66727d; --line:#e4e9ed; --base:#c5cfd6;
   --accent:#35708a; --accent-ink:#ffffff; --accent-soft:#e8f1f5; --track:#dce9f0; --rest:#dde4e9;
-  --s1:#2784b0; --s2:#cf8631; --s3:#7b66cc; --s4:#d25a7c; --s5:#2a9d8f;
+  --s1:#2784b0; --s2:#cf8631; --s3:#7b66cc; --s4:#d25a7c; --s5:#2a9d8f; --s6:#8aa62b; --on5:#ffffff; --on6:#0b0b0b;
   --on1:#ffffff; --on2:#0b0b0b; --on3:#ffffff; --on4:#0b0b0b; --onrest:#1f2a33;
   --good:#1c7a50; --warn:#fbb315; --crit:#dc3c3d; --bad:#b4443b; --warn-ink:#8a5d00;
   --shadow:0 1px 2px rgba(31,42,51,.04),0 6px 18px rgba(31,42,51,.05);
@@ -28,7 +28,7 @@
   :root:not([data-theme="light"]){
     --bg:#11181c; --surface:#182126; --ink:#e6edf1; --muted:#93a3ad; --line:#26323a; --base:#3a4953;
     --accent:#7bb6cf; --accent-ink:#0d1a20; --accent-soft:#1c2f38; --track:#223743; --rest:#2a3841;
-    --s1:#3b93bf; --s2:#cf8a38; --s3:#8d79dc; --s4:#d9688a; --s5:#4fc3b0;
+    --s1:#3b93bf; --s2:#cf8a38; --s3:#8d79dc; --s4:#d9688a; --s5:#4fc3b0; --s6:#a5c24a; --on5:#0b0b0b; --on6:#0b0b0b;
     --on1:#0b0b0b; --on2:#0b0b0b; --on3:#0b0b0b; --on4:#0b0b0b; --onrest:#e6edf1;
     --good:#5cc08a; --bad:#e58a80; --warn-ink:#e0b050; --shadow:none;
     color-scheme:dark;
@@ -37,7 +37,7 @@
 :root[data-theme="dark"]{
   --bg:#11181c; --surface:#182126; --ink:#e6edf1; --muted:#93a3ad; --line:#26323a; --base:#3a4953;
   --accent:#7bb6cf; --accent-ink:#0d1a20; --accent-soft:#1c2f38; --track:#223743; --rest:#2a3841;
-  --s1:#3b93bf; --s2:#cf8a38; --s3:#8d79dc; --s4:#d9688a; --s5:#4fc3b0;
+  --s1:#3b93bf; --s2:#cf8a38; --s3:#8d79dc; --s4:#d9688a; --s5:#4fc3b0; --s6:#a5c24a; --on5:#0b0b0b; --on6:#0b0b0b;
   --on1:#0b0b0b; --on2:#0b0b0b; --on3:#0b0b0b; --on4:#0b0b0b; --onrest:#e6edf1;
   --good:#5cc08a; --bad:#e58a80; --warn-ink:#e0b050; --shadow:none;
   color-scheme:dark;
@@ -92,13 +92,13 @@ h3{font-size:17px;margin:0 0 4px;font-weight:600}
 .sw{display:inline-block;width:10px;height:10px;border-radius:3px}
 .lk{display:inline-block;width:18px;height:0;border-top:2px solid var(--muted);border-radius:2px}
 .lk.rev{border-top-color:var(--s1)}
-.bg-s1{background:var(--s1)} .bg-s2{background:var(--s2)} .bg-s3{background:var(--s3)} .bg-s4{background:var(--s4)} .bg-s5{background:var(--s5)} .bg-rest{background:var(--rest)} .bg-accent{background:var(--accent)}
+.bg-s1{background:var(--s1)} .bg-s2{background:var(--s2)} .bg-s3{background:var(--s3)} .bg-s4{background:var(--s4)} .bg-s5{background:var(--s5)} .bg-s6{background:var(--s6)} .bg-rest{background:var(--rest)} .bg-accent{background:var(--accent)}
 
 svg.chart{width:100%;max-width:700px;height:auto;display:block;margin-inline:auto;direction:ltr}
 svg.chart .grid{stroke:var(--line);stroke-width:1}
 svg.chart .axis{stroke:var(--base);stroke-width:1}
 svg.chart text{fill:var(--muted);font-size:12.5px;font-family:var(--font)}
-svg.chart .f1{fill:var(--s1)} svg.chart .f2{fill:var(--s2)} svg.chart .f3{fill:var(--s3)} svg.chart .f4{fill:var(--s4)} svg.chart .f5{fill:var(--s5)}
+svg.chart .f1{fill:var(--s1)} svg.chart .f2{fill:var(--s2)} svg.chart .f3{fill:var(--s3)} svg.chart .f4{fill:var(--s4)} svg.chart .f5{fill:var(--s5)} svg.chart .f6{fill:var(--s6)}
 svg.chart .ln{fill:none;stroke:var(--s1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 svg.chart .avg{stroke:var(--muted);stroke-width:1.5}
 svg.chart .mk{fill:var(--s1);stroke:var(--surface);stroke-width:2}
@@ -109,6 +109,7 @@ svg.chart text.dl{fill:var(--ink);font-size:13px}
 .seg{display:flex;gap:2px;height:28px}
 .seg-b{display:flex;align-items:center;padding-inline:8px;border-radius:4px;font-size:13.5px;font-weight:500;min-width:0;overflow:hidden;white-space:nowrap}
 .c-s1{background:var(--s1);color:var(--on1)} .c-s2{background:var(--s2);color:var(--on2)} .c-s3{background:var(--s3);color:var(--on3)}
+.c-s5{background:var(--s5);color:var(--on5)} .c-s6{background:var(--s6);color:var(--on6)}
 .c-s4{background:var(--s4);color:var(--on4)} .c-rest{background:var(--rest);color:var(--onrest)}
 .seg-title{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;margin:14px 0 6px}
 .seg-title span:last-child{color:var(--muted)}
@@ -276,7 +277,7 @@ details.more[open]>summary::before{content:"▾ "}
   <div class="chips" id="s-chips"></div>
   <div class="card"><h3>الإيراد اليومي خلال الشهر</h3><p class="cap">كل عمود يوم. المحور بملايين الدنانير.</p><div id="s-daily"></div><div class="legend" id="s-daily-key"></div></div>
   <div class="card"><h3>كيف تتوزع أموال الشهر</h3><p class="cap">حصة كل بند من الإيراد اليومي.</p><div id="s-seg-month"></div></div>
-  <div class="card"><h3>المشتريات النقدية خلال الشهر</h3><p class="cap">كل عمود يوم. المحور بملايين الدنانير.</p><div id="s-buy-daily"></div><div class="legend" id="s-buy-key"></div></div>
+  <div class="card"><h3>المشتريات خلال الشهر: نقدية وآجلة</h3><p class="cap">كل يوم عمودان: النقدي والآجل. المحور بملايين الدنانير.</p><div class="legend" id="s-buy-key"></div><div id="s-buy-daily"></div></div>
 
   <h2 id="s-year-title">السنة</h2>
   <div class="chips" id="s-chips-y"></div>
@@ -284,7 +285,9 @@ details.more[open]>summary::before{content:"▾ "}
     <div class="legend"><span><i class="lk rev"></i>الإيراد اليومي</span><span><i class="sw bg-s2"></i>تسديد الموردين</span><span><i class="sw bg-s3"></i>المصاريف التشغيلية</span><span><i class="sw bg-s4"></i>النفقات العامة</span></div>
     <div id="s-combo" style="margin-top:8px"></div></div>
   <div class="card"><h3>كيف تتوزع أموال السنة</h3><p class="cap">حصة كل بند من الإيراد اليومي للسنة.</p><div id="s-seg-year"></div></div>
-  <div class="card"><h3>المشتريات النقدية شهرياً</h3><p class="cap">كل عمود شهر. المحور بملايين الدنانير.</p><div id="s-buy-year"></div><div class="legend" id="s-buy-ykey"></div></div>
+  <div class="card"><h3>المشتريات شهرياً: نقدية وآجلة</h3><p class="cap">كل شهر عمودان: النقدي والآجل. المحور بملايين الدنانير.</p><div class="legend" id="s-buy-ykey"></div><div id="s-buy-year"></div></div>
+  <div class="card" id="s-buy-sharecard"><h3>حصة النقدي والآجل</h3><p class="cap">كم من المشتريات نقداً وكم بالآجل (يزيد الدين).</p><div id="s-buy-share"></div></div>
+  <div class="card" id="s-buy-rankcard"><h3>أكثر الموردين شراءً: السنة</h3><p class="cap">حسب مبلغ المشتريات، نقدي وآجل.</p><div id="s-buy-rank"></div></div>
 
   <details class="more">
     <summary>الأرقام التفصيلية والجدول</summary>
@@ -293,7 +296,7 @@ details.more[open]>summary::before{content:"▾ "}
       <div class="tiles" id="s-month"></div>
       <h3 class="mh">أرقام السنة</h3>
       <div class="tiles" id="s-year"></div>
-      <h3 class="mh" id="s-buy-title">المشتريات اليومية</h3>
+      <h3 class="mh" id="s-buy-title">المشتريات</h3>
       <div class="tiles" id="s-buy"></div>
       <h3 class="mh">جدول الأشهر</h3>
       <div class="tbl"><table>
@@ -842,28 +845,44 @@ function renderStats(){
   html+='<tr class="tot"><td>المعدل الشهري</td>'+CATS.map(function(c){return '<td class="n">'+(n?fmt(tot[c.key]/n):"—")+'</td>';}).join("")+'<td class="n">'+(n?fmt(tot.out/n):"—")+'</td></tr>';
   $("s-rows").innerHTML=html;
   function chip(label,v,c){return '<span class="chip"><i class="dot bg-'+c+'"></i>'+esc(label)+' <b>'+fmt(v)+'</b><small>د.ع</small></span>';}
-  $("s-chips").innerHTML=chip("الإيراد",rev,"s1")+chip("الصرف",out,"s2")+chip("مشتريات نقدية",get(M,y,m,"daily_purchase"),"s5");
-  $("s-chips-y").innerHTML=chip("الإيراد",yrev,"s1")+chip("الصرف",yout,"s2")+chip("مشتريات نقدية",yearSum(M,y,"daily_purchase"),"s5");
+  $("s-chips").innerHTML=chip("الإيراد",rev,"s1")+chip("الصرف",out,"s2")+chip("مشتريات نقدية",get(M,y,m,"daily_purchase"),"s5")+chip("مشتريات آجلة",get(M,y,m,"supplier_purchase"),"s6");
+  $("s-chips-y").innerHTML=chip("الإيراد",yrev,"s1")+chip("الصرف",yout,"s2")+chip("مشتريات نقدية",yearSum(M,y,"daily_purchase"),"s5")+chip("مشتريات آجلة",yearSum(M,y,"supplier_purchase"),"s6");
   renderBuy(M,y,m,days,rev,yrev,n);
-  $("s-note").textContent="اضغط على أي شهر بالجدول لعرض تفاصيله فوق. إجمالي الصرف = تسديد الموردين + المصاريف التشغيلية + النفقات العامة. المشتريات اليومية لها إحصائيات مستقلة ولا تدخل بإجمالي الصرف.";
+  $("s-note").textContent="اضغط على أي شهر بالجدول لعرض تفاصيله فوق. إجمالي الصرف = تسديد الموردين + المصاريف التشغيلية + النفقات العامة. المشتريات (النقدية والآجلة) لها إحصائيات مستقلة ولا تدخل بإجمالي الصرف.";
 }
 function renderBuy(M,y,m,days,rev,yrev,n){
-  var v=get(M,y,m,"daily_purchase"),yv=yearSum(M,y,"daily_purchase");
-  $("s-buy-title").innerHTML='المشتريات اليومية <small>'+esc(MONTHS[m-1])+' '+y+' والسنة</small>';
-  $("s-buy").innerHTML=kpi("مشتريات الشهر",v,[["المعدل اليومي",fmt(v/days)],["من الإيراد",pct(v,rev)]],"s5")+
-    kpi("مشتريات السنة",yv,[["المعدل الشهري",n?fmt(yv/n):"—"],["من الإيراد",pct(yv,yrev)]],"s5");
-  var dim=new Date(y,m,0).getDate(),prefix=y+"-"+pad(m)+"-",perDay={},vals=[],labels=[],tips=[],dd,k;
-  state.entries.forEach(function(e){if(e.type==="daily_purchase"&&e.date.slice(0,8)===prefix)perDay[e.date]=(perDay[e.date]||0)+e.amount;});
-  for(dd=1;dd<=dim;dd++){var x=perDay[prefix+pad(dd)]||0;vals.push(x);labels.push(dd);tips.push(dd+" "+MONTHS[m-1]+"\nالمشتريات: "+fmt(x)+" د.ع");}
-  var avg=v/days;
-  $("s-buy-daily").innerHTML=v>0?columnsSVG({labels:labels,series:[{vals:vals,f:"f5"}],tips:tips,tickEvery:5,avg:avg,aria:"المشتريات اليومية لكل يوم من الشهر"}):'<div class="empty">ما في مشتريات مسجلة بهذا الشهر</div>';
-  $("s-buy-key").innerHTML=v>0?'<span><i class="lk"></i>المعدل اليومي <b>'+fmt(avg)+' د.ع</b></span>':"";
-  var mv=[],ml=[],mt=[];
-  for(k=1;k<=12;k++){var q=get(M,y,k,"daily_purchase");mv.push(q);ml.push(k);mt.push(MONTHS[k-1]+" "+y+"\nالمشتريات: "+fmt(q)+" د.ع");}
-  var mavg=n?yv/n:0;
-  $("s-buy-year").innerHTML=yv>0?columnsSVG({labels:ml,series:[{vals:mv,f:"f5"}],tips:mt,tickEvery:1,avg:mavg,aria:"المشتريات الشهرية خلال السنة"}):'<div class="empty">ما في مشتريات مسجلة بهذه السنة</div>';
+  var C="daily_purchase",K="supplier_purchase";
+  var vc=get(M,y,m,C),vk=get(M,y,m,K),yc=yearSum(M,y,C),yk=yearSum(M,y,K),v=vc+vk,yv=yc+yk,k;
+  $("s-buy-title").innerHTML='المشتريات <small>'+esc(MONTHS[m-1])+' '+y+' والسنة</small>';
+  $("s-buy").innerHTML=kpi("نقدية: الشهر",vc,[["من الإيراد",pct(vc,rev)]],"s5")+kpi("آجلة: الشهر",vk,[["من الإيراد",pct(vk,rev)]],"s6")+
+    kpi("نقدية: السنة",yc,[["المعدل الشهري",n?fmt(yc/n):"—"],["من الإيراد",pct(yc,yrev)]],"s5")+kpi("آجلة: السنة",yk,[["المعدل الشهري",n?fmt(yk/n):"—"],["من الإيراد",pct(yk,yrev)]],"s6");
+  function key(a,b){return '<span><i class="sw bg-s5"></i>نقدية <b>'+fmt(a)+'</b></span><span><i class="sw bg-s6"></i>آجلة <b>'+fmt(b)+'</b></span>';}
+  var dim=new Date(y,m,0).getDate(),prefix=y+"-"+pad(m)+"-",pc={},pk={},c1=[],c2=[],labels=[],tips=[],dd;
+  state.entries.forEach(function(e){if(e.date.slice(0,8)!==prefix)return;if(e.type===C)pc[e.date]=(pc[e.date]||0)+e.amount;else if(e.type===K)pk[e.date]=(pk[e.date]||0)+e.amount;});
+  for(dd=1;dd<=dim;dd++){var a=pc[prefix+pad(dd)]||0,b=pk[prefix+pad(dd)]||0;c1.push(a);c2.push(b);labels.push(dd);tips.push(dd+" "+MONTHS[m-1]+"\nنقدية: "+fmt(a)+" د.ع\nآجلة: "+fmt(b)+" د.ع");}
+  $("s-buy-daily").innerHTML=v>0?columnsSVG({labels:labels,series:[{vals:c1,f:"f5"},{vals:c2,f:"f6"}],tips:tips,tickEvery:5,aria:"المشتريات النقدية والآجلة لكل يوم"}):'<div class="empty">ما في مشتريات مسجلة بهذا الشهر</div>';
+  $("s-buy-key").innerHTML=v>0?key(vc,vk):"";
+  var m1=[],m2=[],ml=[],mt=[];
+  for(k=1;k<=12;k++){var a2=get(M,y,k,C),b2=get(M,y,k,K);m1.push(a2);m2.push(b2);ml.push(k);mt.push(MONTHS[k-1]+" "+y+"\nنقدية: "+fmt(a2)+" د.ع\nآجلة: "+fmt(b2)+" د.ع");}
+  $("s-buy-year").innerHTML=yv>0?columnsSVG({labels:ml,series:[{vals:m1,f:"f5"},{vals:m2,f:"f6"}],tips:mt,tickEvery:1,aria:"المشتريات النقدية والآجلة شهرياً"}):'<div class="empty">ما في مشتريات مسجلة بهذه السنة</div>';
+  $("s-buy-ykey").innerHTML=yv>0?key(yc,yk):"";
+  function seg(title,a,b){
+    var t=a+b;if(!t)return "";
+    var parts=[{n:"نقدية",v:a,c:"s5"},{n:"آجلة",v:b,c:"s6"}].filter(function(p){return p.v>0;});
+    return '<div class="seg-title"><span>'+title+'</span><span>'+fmt(t)+' د.ع</span></div><div class="seg" role="img" aria-label="'+esc(parts.map(function(p){return p.n+" "+fmt(p.v);}).join("، "))+'">'+
+      parts.map(function(p){var sh=p.v/t*100;return '<span class="seg-b c-'+p.c+'" style="flex:'+p.v+' 1 0" data-tip="'+esc(p.n+"\n"+fmt(p.v)+" د.ع\n"+sh.toFixed(1)+"%")+'">'+(sh>=12?Math.round(sh)+"%":"")+'</span>';}).join("")+'</div>';
+  }
+  $("s-buy-share").innerHTML=(seg("الشهر",vc,vk)+seg("السنة",yc,yk))||'<div class="empty">ما في مشتريات</div>';
+  var g={};
+  state.entries.forEach(function(e){
+    if(e.date.slice(0,4)!==String(y)||(e.type!==C&&e.type!==K))return;
+    var nm=e.party||"بدون بيان",key2=nm+"|"+e.type;
+    g[key2]=g[key2]||{name:nm+(e.type===K?" · آجل":" · نقدي"),value:0,color:e.type===K?"s6":"s5"};g[key2].value+=e.amount;
+  });
+  var rk=Object.keys(g).map(function(x){return g[x];}).sort(function(a,b){return b.value-a.value;}).slice(0,10);
+  $("s-buy-rank").innerHTML=rankBars(rk,"s5");
   $("s-buy-daily").parentNode.hidden=!(v>0);$("s-buy-year").parentNode.hidden=!(yv>0);
-  $("s-buy-ykey").innerHTML=yv>0?'<span><i class="lk"></i>المعدل الشهري <b>'+fmt(mavg)+' د.ع</b></span>':"";
+  $("s-buy-sharecard").hidden=!(yv>0||v>0);$("s-buy-rankcard").hidden=!(yv>0);
 }
 $("s-rows").addEventListener("click",function(ev){
   var tr=ev.target.closest("tr[data-m]");if(!tr)return;
