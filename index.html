@@ -232,9 +232,9 @@ details.more[open]>summary::before{content:"▾ "}
   <div class="card" style="margin-top:14px">
     <div class="grid2">
       <div><label for="lt-type">نوع الحركة</label><select id="lt-type">
-        <option value="supplier_payment">تسديد مورد (آجل)</option>
+        <option value="supplier_payment">تسديد آجل (دفع دين مورد)</option>
         <option value="supplier_purchase">مشتريات مؤجلة من مورد (تزيد الدين)</option>
-        <option value="daily_purchase">مشتريات نقدية</option>
+        <option value="daily_purchase">تسديد نقد (مشتريات نقدية)</option>
         <option value="general_expense">نفقة عامة (مصاريف أخرى)</option></select></div>
       <div><label for="lt-date">التاريخ</label><input type="date" id="lt-date"></div>
       <div id="lt-sup-wrap"><label for="lt-sup">المجهز</label><select id="lt-sup"></select></div>
@@ -430,8 +430,8 @@ details.more[open]>summary::before{content:"▾ "}
         <select id="e-type">
           <option value="daily_sales">الإيراد اليومي</option>
           <option value="other_income">إيراد آخر (بونص، خصم، فريات)</option>
-          <option value="supplier_payment">تسديد مورد</option>
-          <option value="daily_purchase">مشتريات يومية (نقداً، بضاعة ومستلزمات)</option>
+          <option value="supplier_payment">تسديد آجل (دفع دين مورد)</option>
+          <option value="daily_purchase">تسديد نقد (مشتريات نقدية)</option>
           <option value="supplier_purchase">مشتريات آجلة من مورد (تزيد الدين)</option>
           <option value="operating_expense">مصاريف تشغيلية (ايجار، حراسة، رواتب، مولدة)</option>
           <option value="general_expense">نفقات عامة (صيانة، كهرباء، متفرقات)</option>
@@ -542,8 +542,8 @@ var MONTHS=["كانون الثاني","شباط","آذار","نيسان","أيا
 var TYPES={
   daily_sales:{label:"الإيراد اليومي",cls:"in"},
   other_income:{label:"إيراد آخر",cls:"in"},
-  supplier_payment:{label:"تسديد مورد",cls:"out"},
-  daily_purchase:{label:"مشتريات يومية",cls:"out"},
+  supplier_payment:{label:"تسديد آجل",cls:"out"},
+  daily_purchase:{label:"تسديد نقد",cls:"out"},
   supplier_purchase:{label:"مشتريات آجلة",cls:"debt"},
   operating_expense:{label:"مصاريف تشغيلية",cls:"out"},
   general_expense:{label:"نفقات عامة",cls:"out"}
@@ -1383,7 +1383,7 @@ function enter(user){
   });
 }
 /* ---------- مدخل بيانات (صلاحية محدودة) ---------- */
-var LT_LABEL={supplier_payment:"تسديد مورد",supplier_purchase:"مشتريات مؤجلة",daily_purchase:"مشتريات نقدية",operating_expense:"مصروف تشغيلي",general_expense:"نفقة عامة"};
+var LT_LABEL={supplier_payment:"تسديد آجل",supplier_purchase:"مشتريات مؤجلة",daily_purchase:"تسديد نقد",operating_expense:"مصروف تشغيلي",general_expense:"نفقة عامة"};
 var ltSups=[];
 LT_LABEL.supplier_new="مورد جديد";
 function ltAddSup(id,name){
@@ -1535,7 +1535,7 @@ $("w-test").addEventListener("click",function(){wSend("me");});
 $("w-send").addEventListener("click",function(){ask("إرسال تقرير الأسبوع الآن إلى كل الحسابات المفعّل لها الاستلام؟",function(){wSend(null);});});
 /* ---------- سجل الحركات (للمشرف) ---------- */
 var auditRows=[],auditLoaded=false,auditPage=0,AUDIT_PER=5;
-var TYPE_AR={daily_sales:"إيراد يومي",other_income:"إيراد آخر",supplier_payment:"تسديد مورد",supplier_purchase:"مشتريات آجلة",daily_purchase:"مشتريات نقدية",operating_expense:"مصروف تشغيلي",general_expense:"نفقة عامة"};
+var TYPE_AR={daily_sales:"إيراد يومي",other_income:"إيراد آخر",supplier_payment:"تسديد آجل",supplier_purchase:"مشتريات آجلة",daily_purchase:"تسديد نقد",operating_expense:"مصروف تشغيلي",general_expense:"نفقة عامة"};
 var FIELD_AR={date:"التاريخ",type:"النوع",amount:"المبلغ",party:"الجهة",note:"الملاحظة",supplierId:"المجهز",name:"الاسم",balance:"الرصيد",asOf:"تاريخ الرصيد",rate:"نسبة الربح"};
 function aWhen(t){try{return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Baghdad",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(t));}catch(e){return t;}}
 function aDay(t){var p=aWhen(t).split(",")[0].split("/");return p[2]+"-"+p[1]+"-"+p[0];}
