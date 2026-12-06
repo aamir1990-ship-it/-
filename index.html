@@ -180,6 +180,7 @@ tbody tr.click{cursor:pointer}
 .ad .chg{display:block;color:var(--muted);font-size:14px}
 .ad .chg b{color:var(--ink);font-weight:500}
 .ad .old{text-decoration:line-through;opacity:.75}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 .nw{white-space:nowrap;direction:ltr;unicode-bidi:isolate}
 .tag.add{color:var(--good)} .tag.edit{color:var(--warn-ink)} .tag.del{color:var(--bad)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
@@ -476,7 +477,7 @@ details.more[open]>summary::before{content:"▾ "}
   <div class="card"><h3>حسب المستخدم</h3><p class="cap">كم حركة سجّل كل حساب.</p><div id="a-users"></div></div>
   <div class="card"><h3>حسب نوع البند</h3><p class="cap">أي أنواع الحسابات تتغير أكثر.</p><div id="a-types"></div></div>
   <h2>التفاصيل <small id="a-count"></small></h2>
-  <div class="card" style="margin-top:0"><div id="a-list"></div><div class="msg" id="a-msg"></div></div>
+  <div class="card" style="margin-top:0"><div id="a-list"></div><div class="pager" id="a-pager"></div><div class="msg" id="a-msg"></div></div>
 </section>
 <section id="tab-users" hidden>
   <div class="card">
@@ -762,7 +763,7 @@ function showTab(name){
   var tb=$("t-"+name),strip=tb.parentNode;
   strip.scrollLeft+=(tb.getBoundingClientRect().left+tb.offsetWidth/2)-(strip.getBoundingClientRect().left+strip.clientWidth/2);
   if(name==="users"&&sb)renderUsers();
-  if(name==="audit"&&sb)loadAudit();
+  if(name==="audit"&&sb){auditPage=0;loadAudit();}
   if(loaded&&sb&&!merging&&Date.now()-lastMerge>30000&&typeof mergeInbox==="function")mergeInbox();
   render();
 }
@@ -1410,7 +1411,7 @@ function mergeInbox(){
   });
 }
 /* ---------- سجل الحركات (للمشرف) ---------- */
-var auditRows=[],auditLoaded=false;
+var auditRows=[],auditLoaded=false,auditPage=0,AUDIT_PER=5;
 var TYPE_AR={daily_sales:"إيراد يومي",other_income:"إيراد آخر",supplier_payment:"تسديد مورد",supplier_purchase:"مشتريات آجلة",daily_purchase:"مشتريات نقدية",operating_expense:"مصروف تشغيلي",general_expense:"نفقة عامة"};
 var FIELD_AR={date:"التاريخ",type:"النوع",amount:"المبلغ",party:"الجهة",note:"الملاحظة",supplierId:"المجهز",name:"الاسم",balance:"الرصيد",asOf:"تاريخ الرصيد",rate:"نسبة الربح"};
 function aWhen(t){try{return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Baghdad",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(t));}catch(e){return t;}}
@@ -1479,13 +1480,17 @@ function renderAudit(){
   $("a-seg").innerHTML=tot?'<div class="seg" role="img" aria-label="'+esc(parts.map(function(p){return p.n+" "+p.v;}).join("، "))+'">'+parts.map(function(p){var sh=p.v/tot*100;return '<span class="seg-b c-'+p.c+'" style="flex:'+p.v+' 1 0" data-tip="'+esc(p.n+"\n"+p.v+" حركة\n"+sh.toFixed(1)+"%")+'">'+(sh>=12?Math.round(sh)+"%":"")+'</span>';}).join("")+'</div><div class="legend">'+parts.map(function(p){return '<span><i class="sw bg-'+p.c+'"></i>'+p.n+' <b>'+p.v+'</b></span>';}).join("")+'</div>':'<div class="empty">ما في حركات بهذه الفترة</div>';
   function rk(o,c){return rankBars(Object.keys(o).map(function(k){return {name:(k.indexOf("@")>0?k.split("@")[0]:k),value:o[k],extra:"حركة\n"+k};}).sort(function(a,b){return b.value-a.value;}).slice(0,10),c);}
   $("a-users").innerHTML=rk(byUser,"s3");$("a-types").innerHTML=rk(byType,"s5");
-  $("a-count").textContent=rows.length>300?"آخر 300 من "+rows.length:"";
-  $("a-list").innerHTML=rows.slice(0,300).map(function(x){
+  var pages=Math.max(1,Math.ceil(rows.length/AUDIT_PER));
+  if(auditPage>=pages)auditPage=pages-1;if(auditPage<0)auditPage=0;
+  $("a-count").textContent=rows.length?"آخر "+Math.min(AUDIT_PER,rows.length)+" حركات من "+fmt(rows.length):"";
+  $("a-pager").innerHTML=rows.length>AUDIT_PER?'<button class="btn ghost sm" id="a-prev" '+(auditPage===0?"disabled":"")+'>الأحدث</button><span>صفحة '+(auditPage+1)+' من '+pages+'</span><button class="btn ghost sm" id="a-next" '+(auditPage>=pages-1?"disabled":"")+'>الأقدم</button>':"";
+  $("a-list").innerHTML=rows.slice(auditPage*AUDIT_PER,auditPage*AUDIT_PER+AUDIT_PER).map(function(x){
     return '<div class="arow"><div class="ah">'+aTag(x)+'<span class="who2">'+esc(x.email||"—")+'</span><span class="when">'+esc(aWhen(x.at))+'</span></div><div class="ad">'+aDetail(x)+'</div></div>';
   }).join("")||'<div class="empty">ما في حركات بهذه الفترة</div>';
 }
-["a-user","a-act"].forEach(function(id){$(id).addEventListener("change",function(){if(auditLoaded)renderAudit();});});
-$("a-range").addEventListener("change",loadAudit);
+["a-user","a-act"].forEach(function(id){$(id).addEventListener("change",function(){auditPage=0;if(auditLoaded)renderAudit();});});
+$("a-pager").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b||b.disabled)return;auditPage+=(b.id==="a-next"?1:-1);renderAudit();});
+$("a-range").addEventListener("change",function(){auditPage=0;loadAudit();});
 function renderUsers(){
   sb.from("pharm_users").select("*").order("created_at",{ascending:false}).then(function(r){
     var box=$("u-list");
