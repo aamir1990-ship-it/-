@@ -235,6 +235,7 @@ details.more[open]>summary::before{content:"▾ "}
         <option value="supplier_payment">تسديد آجل (دفع دين مورد)</option>
         <option value="supplier_purchase">مشتريات مؤجلة من مورد (تزيد الدين)</option>
         <option value="daily_purchase">تسديد نقد (مشتريات نقدية)</option>
+        <option value="operating_expense">مصاريف تشغيلية (ايجار، حراسة، رواتب، مولدة)</option>
         <option value="general_expense">نفقة عامة (مصاريف أخرى)</option></select></div>
       <div><label for="lt-date">التاريخ</label><input type="date" id="lt-date"></div>
       <div id="lt-sup-wrap"><label for="lt-sup">المجهز</label><select id="lt-sup"></select></div>
@@ -685,7 +686,7 @@ $("em-save").addEventListener("click",function(){
 });
 function openLiteEdit(e){
   liteEditing=true;editingId=e.id;
-  $("em-type").innerHTML=["supplier_payment","supplier_purchase","daily_purchase","general_expense"].map(function(k){return '<option value="'+k+'">'+esc(LT_LABEL[k])+'</option>';}).join("");
+  $("em-type").innerHTML=["supplier_payment","supplier_purchase","daily_purchase","operating_expense","general_expense"].map(function(k){return '<option value="'+k+'">'+esc(LT_LABEL[k])+'</option>';}).join("");
   $("em-type").value=e.type;$("em-date").value=e.date;$("em-amount").value=e.amount;$("em-note").value="";$("em-note").parentNode.hidden=true;$("em-party").value=e.party||"";
   $("em-sup").innerHTML="";emRefresh();
   if(e.supplierId&&Array.prototype.some.call($("em-sup").options,function(o){return o.value===e.supplierId;}))$("em-sup").value=e.supplierId;
