@@ -249,7 +249,7 @@ details.more[open]>summary::before{content:"▾ "}
     <div class="msg" id="lt-smsg"></div>
   </div>
   <h2>آخر ما أدخلته</h2>
-  <div class="tbl"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الجهة</th><th class="n">المبلغ</th></tr></thead><tbody id="lt-rows"></tbody></table></div>
+  <div class="tbl"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الجهة</th><th class="n">المبلغ</th><th></th></tr></thead><tbody id="lt-rows"></tbody></table></div>
   <p class="note">المشتريات المؤجلة تزيد دين المجهز عند إضافتها للحسابات. الحركات تنضاف لحسابات الصيدلية بعد ما يفتح الموقع مشرف أو مستخدم كامل الصلاحية. للتصحيح أو الحذف راجع المشرف.</p>
 </div>
 <div class="wrap" id="app" hidden>
@@ -631,12 +631,12 @@ $("m-no").addEventListener("click",closeAsk);
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("modal").hidden)closeAsk();});
 
 /* ---------- تعديل الحركات ---------- */
-var editingId=null,SUP_REQ={supplier_payment:1,supplier_purchase:1};
+var liteEditing=false,editingId=null,SUP_REQ={supplier_payment:1,supplier_purchase:1};
 function emRefresh(){
   var t=$("em-type").value,req=!!SUP_REQ[t],opt=(t==="daily_purchase");
   $("em-sup-wrap").hidden=!(req||opt);
   var cur=$("em-sup").value;
-  $("em-sup").innerHTML=state.suppliers.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>';}).join("")+(opt?'<option value="">جهة أخرى</option>':"");
+  $("em-sup").innerHTML=(liteEditing?ltSups:state.suppliers).map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>';}).join("")+(opt?'<option value="">جهة أخرى</option>':"");
   if(Array.prototype.some.call($("em-sup").options,function(o){return o.value===cur;}))$("em-sup").value=cur;
   $("em-party-wrap").hidden=(req||(opt&&$("em-sup").value!==""));
 }
@@ -651,13 +651,28 @@ function openEdit(id){
   emRefresh();
   setMsg("em-msg","",false);$("emodal").hidden=false;$("em-amount").focus();
 }
-function closeEdit(){$("emodal").hidden=true;editingId=null;}
+function closeEdit(){$("emodal").hidden=true;editingId=null;liteEditing=false;$("em-note").parentNode.hidden=false;}
 $("em-type").addEventListener("change",emRefresh);
 $("em-sup").addEventListener("change",emRefresh);
 $("em-cancel").addEventListener("click",closeEdit);
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!$("emodal").hidden)closeEdit();});
 document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("button[data-edit]");if(b)openEdit(b.dataset.edit);});
 $("em-save").addEventListener("click",function(){
+  if(liteEditing){
+    var lt=$("em-type").value,ld=$("em-date").value,la=Math.round(Number($("em-amount").value)),ls=$("em-sup").value,lp=$("em-party").value.trim();
+    if(!ld){setMsg("em-msg","اختر التاريخ",true);return;}
+    if(!(la>0)){setMsg("em-msg","اكتب مبلغ أكبر من صفر",true);return;}
+    var lu=!!SUP_REQ[lt]||(lt==="daily_purchase"&&ls!=="");
+    if(lu){var lsp=ltSups.filter(function(x){return x.id===ls;})[0];if(!lsp){setMsg("em-msg","اختر المجهز",true);return;}lp=lsp.name;}
+    else if(!lp){setMsg("em-msg","اكتب الجهة أو البيان",true);return;}
+    $("em-save").disabled=true;
+    sb.from("pharm_inbox").insert({kind:"edit",entry:{id:editingId,date:ld,type:lt,amount:la,party:lp,note:"",supplierId:lu?ls:null}}).then(function(r){
+      $("em-save").disabled=false;
+      if(r.error){setMsg("em-msg","ما انحفظ: "+r.error.message,true);return;}
+      closeEdit();ltRows();
+    });
+    return;
+  }
   var e=state.entries.filter(function(z){return z.id===editingId;})[0];if(!e){closeEdit();return;}
   var t=$("em-type").value,date=$("em-date").value,amount=Math.round(Number($("em-amount").value)),sid=$("em-sup").value,party=$("em-party").value.trim(),note=$("em-note").value.trim();
   if(!date){setMsg("em-msg","اختر التاريخ",true);return;}
@@ -668,6 +683,16 @@ $("em-save").addEventListener("click",function(){
   e.type=t;e.date=date;e.amount=amount;e.party=party;e.note=note;e.supplierId=useSup?sid:null;
   save();closeEdit();render();
 });
+function openLiteEdit(e){
+  liteEditing=true;editingId=e.id;
+  $("em-type").innerHTML=["supplier_payment","supplier_purchase","daily_purchase","general_expense"].map(function(k){return '<option value="'+k+'">'+esc(LT_LABEL[k])+'</option>';}).join("");
+  $("em-type").value=e.type;$("em-date").value=e.date;$("em-amount").value=e.amount;$("em-note").value="";$("em-note").parentNode.hidden=true;$("em-party").value=e.party||"";
+  $("em-sup").innerHTML="";emRefresh();
+  if(e.supplierId&&Array.prototype.some.call($("em-sup").options,function(o){return o.value===e.supplierId;}))$("em-sup").value=e.supplierId;
+  else if(e.type==="daily_purchase")$("em-sup").value="";
+  emRefresh();
+  setMsg("em-msg","",false);$("emodal").hidden=false;$("em-amount").focus();
+}
 /* ---------- تلميحات الرسوم ---------- */
 var tipBox=document.createElement("div");tipBox.className="tip";tipBox.hidden=true;document.body.appendChild(tipBox);
 function showTip(t,x,y){
@@ -1399,16 +1424,25 @@ function ltRefresh(){
   if(Array.prototype.some.call($("lt-sup").options,function(o){return o.value===cur;}))$("lt-sup").value=cur;
   $("lt-party-wrap").hidden=(isSup||(cash&&$("lt-sup").value!==""));
 }
+var ltMap={};
 function ltRows(){
-  var d=new Date();d.setDate(d.getDate()-14);
-  sb.from("pharm_inbox").select("*").eq("user_id",me.id).order("created_at",{ascending:false}).limit(40).then(function(r){
-    if(r.error){$("lt-rows").innerHTML='<tr><td colspan="4" class="empty">'+esc(r.error.message)+'</td></tr>';return;}
-    $("lt-rows").innerHTML=r.data.length?r.data.map(function(x){var e=x.entry;
-      if(x.kind==="supplier")return '<tr><td>'+esc(aDay(x.created_at))+'</td><td>مورد جديد</td><td>'+esc(e.name)+'</td><td class="n">—</td></tr>';
-      return '<tr><td>'+esc(e.date)+'</td><td>'+esc(LT_LABEL[e.type]||e.type)+'</td><td>'+esc(e.party||"")+'</td><td class="n">'+fmt(Number(e.amount))+'</td></tr>';
-    }).join(""):'<tr><td colspan="4" class="empty">ما أدخلت شي بعد</td></tr>';
+  sb.from("pharm_inbox").select("*").eq("user_id",me.id).order("created_at",{ascending:true}).limit(300).then(function(r){
+    if(r.error){$("lt-rows").innerHTML='<tr><td colspan="5" class="empty">'+esc(r.error.message)+'</td></tr>';return;}
+    var items=[],byId={};ltMap={};
+    r.data.forEach(function(x){var e=x.entry;
+      if(x.kind==="supplier"){items.push({k:"s",e:e,at:x.created_at});return;}
+      if(x.kind==="edit"){var it=byId[e.id];if(it){it.e=e;it.edited=true;}return;}
+      var o={k:"e",e:e,at:x.created_at,edited:false};byId[e.id]=o;items.push(o);
+    });
+    items.reverse();items=items.slice(0,40);
+    items.forEach(function(it){if(it.k==="e")ltMap[it.e.id]=it.e;});
+    $("lt-rows").innerHTML=items.length?items.map(function(it){var e=it.e;
+      if(it.k==="s")return '<tr><td>'+esc(aDay(it.at))+'</td><td>مورد جديد</td><td>'+esc(e.name)+'</td><td class="n">—</td><td></td></tr>';
+      return '<tr><td>'+esc(e.date)+'</td><td>'+esc(LT_LABEL[e.type]||e.type)+(it.edited?' <small>(معدّل)</small>':'')+'</td><td>'+esc(e.party||"")+'</td><td class="n">'+fmt(Number(e.amount))+'</td><td><button class="btn ghost" type="button" data-ledit="'+esc(e.id)+'">تعديل</button></td></tr>';
+    }).join(""):'<tr><td colspan="5" class="empty">ما أدخلت شي بعد</td></tr>';
   });
 }
+document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("button[data-ledit]");if(b&&ltMap[b.dataset.ledit])openLiteEdit(ltMap[b.dataset.ledit]);});
 function startLite(){
   $("lt-mail").textContent=me.email||"";
   $("lt-date").value=todayStr();
@@ -1471,11 +1505,18 @@ function mergeInbox(){
       state.suppliers.push({id:String(e.id),name:String(e.name).trim(),balance:0,asOf:d.toISOString().slice(0,10)});added++;
     });
     r.data.forEach(function(x){var e=x.entry;
-      if(x.kind==="supplier")return;
+      if(x.kind==="supplier"||x.kind==="edit")return;
       if(!e||have[e.id])return;
       if(e.supplierId&&idMap[e.supplierId])e.supplierId=idMap[e.supplierId];
       var o={id:String(e.id||x.id),date:e.date,type:e.type,amount:Number(e.amount),party:e.party||"",note:"",supplierId:e.supplierId||null};
       if(validEntry(o)){state.entries.push(o);have[o.id]=1;added++;}
+    });
+    r.data.forEach(function(x){
+      if(x.kind!=="edit")return;var e=x.entry,t=state.entries.filter(function(z){return z.id===String(e.id);})[0];
+      if(!t)return;
+      if(e.supplierId&&idMap[e.supplierId])e.supplierId=idMap[e.supplierId];
+      var o={id:t.id,date:e.date,type:e.type,amount:Number(e.amount),party:e.party||"",note:t.note||"",supplierId:e.supplierId||null};
+      if(validEntry(o)){t.date=o.date;t.type=o.type;t.amount=o.amount;t.party=o.party;t.supplierId=o.supplierId;added++;}
     });
     var ids=r.data.map(function(x){return x.id;});
     sb.from("pharm_data").upsert({id:1,data:state,updated_at:new Date().toISOString(),updated_by:me.id}).then(function(w){
